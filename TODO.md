@@ -985,6 +985,38 @@
       label stayed pixel-matched to the sprite's x throughout. No
       console errors in either tab. `node --check` passed throughout.
 
+## Done (v37)
+- [x] Database security rules, prompted by Firebase's repeated
+      "insecure rules" emails about the open test-mode rules. New
+      `database.rules.json` (pasted into the Firebase console's Realtime
+      Database > Rules tab — not deployed automatically): every
+      read/write requires sign-in; a player can only write their own
+      `/players/{uid}` and read their own `/hits/{uid}` inbox; anyone
+      signed in can push a hit to another player's inbox, but only the
+      owner can delete from it; fish records can only be created or
+      deleted (caught), never edited; every record's fields are
+      type/range-checked and unknown fields rejected; everything outside
+      `/players`, `/hits`, `/fish` is denied.
+- [x] Identity now comes from Firebase Anonymous Auth (signed in
+      silently at page load, SESSION persistence: a refresh keeps the
+      same uid/boat, a second tab gets its own) instead of a random
+      `localStorage` id the rules couldn't verify. The old `localStorage`
+      id stays as a fallback if sign-in fails, so the game keeps working
+      under the old open rules until Anonymous sign-in is enabled in the
+      console. Play waits on sign-in (`authReady`) before starting
+      `MainScene`.
+- [x] Verified locally on the fallback path (Anonymous sign-in not yet
+      enabled: `auth/configuration-not-found`, warning logged, game
+      started and synced normally); the synced `/players` record has
+      exactly the 10 fields the rules require.
+- [ ] Enable Anonymous sign-in in the Firebase console, then publish
+      `database.rules.json`, then re-verify on the live site (order
+      matters: publishing the rules first would lock out every client).
+- Not prevented (no server-side game logic): a determined player can
+      still edit their own boat's stats or spam hits/fish within the
+      validated ranges. The rules stop vandalism (wiping or rewriting
+      other players' data, dumping junk into the database), not cheating.
+
 ## Next up (pick based on what you want most)
 - [ ] Different kinds of fish, each with its own swim pattern and speed
       (e.g. faster/skittish vs. slower/lazy, or a non-circular pattern)
@@ -1011,10 +1043,6 @@
       differing lake sizes, not genuine touch)
 - [ ] Playtest v16 (spacebar) and v17 (mobile controls) on a real
       touch device — neither has had a genuine touch-input playtest yet
-- [ ] Smooth/interpolate remote boat movement between network updates
-      instead of snapping to the latest position
-- [ ] Lock down the Firebase Realtime Database security rules (it's
-      currently in open test mode) before sharing outside a small group
 - [ ] More upgrades beyond the current four
 - [ ] Replace procedural graphics with real hand-drawn/pixel art
 - [ ] Add a subtle bobbing/rocking animation to the canoe while idle

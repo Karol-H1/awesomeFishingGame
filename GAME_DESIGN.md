@@ -288,9 +288,11 @@ the boat contained.
   other connected player's boat moving in real time — position,
   rotation, and health, synced through Firebase Realtime Database (a
   free hosted service; no server of our own to run or deploy).
-- Each browser generates a random player ID on first load and remembers
-  it in `localStorage`, so refreshing the page keeps controlling the
-  same boat rather than spawning a new one. Your own boat writes its
+- Each tab signs in silently with Firebase Anonymous Auth, and the
+  resulting uid is the player ID. It's kept for the life of the tab, so
+  refreshing keeps controlling the same boat rather than spawning a new
+  one, while a second tab is a second boat. (If sign-in fails, a random
+  ID remembered in `localStorage` is used instead.) Your own boat writes its
   state (`nx`, `ny`, `rotation`, `health`, `fishCount`, `sunk`,
   `hookOut`, `hookNx`, `hookNy`, `nickname`) to `/players/{yourId}`
   about 10 times/sec; every other player's boat is rendered directly
@@ -421,10 +423,9 @@ the boat contained.
   label, health bar, hook/rope — is redrawn from the sprite's current
   eased position each frame too, so it stays visually attached to the
   gliding boat instead of jumping ahead of it.
-- The Firebase project's Realtime Database is currently running in
-  test mode (open read/write, no auth) — fine for a small prototype
-  among friends, but worth locking down with real security rules
-  before sharing the game publicly.
+- Database access is locked down by `database.rules.json` (see
+  Backend below): only signed-in players can read or write, and each
+  player can only change their own boat.
 
 ## Battling
 - Hooking another player's boat (instead of a fish) deals 10% damage
@@ -704,8 +705,15 @@ overlaps the lake on a short screen.
 - Firebase Realtime Database (free tier), used purely for player-state
   sync — see Multiplayer above. Config lives inline in `index.html`;
   the API key is a client identifier, not a secret, so it's fine to
-  ship in the page source, but the database's security rules should be
-  tightened before this goes out beyond a small group of friends.
+  ship in the page source. What actually protects the data is
+  `database.rules.json`, pasted into the Firebase console (Realtime
+  Database > Rules): sign-in required everywhere, players write only
+  their own `/players/{uid}` and read only their own `/hits/{uid}`,
+  fish can be created or caught but not edited, and every field is
+  type/range-checked. It stops vandalism, not cheating: there's no
+  server-side game logic, so a player can still fake their own stats.
+- Firebase Authentication with the Anonymous provider enabled (required
+  by the rules above).
 
 This doc is the source of truth for scope. When we add a feature, it
 should get a line here first so we don't lose track of what "done" means.

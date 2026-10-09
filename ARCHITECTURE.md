@@ -14,6 +14,7 @@
 ## File structure (current)
 ```
 index.html          - The entire game: HTML shell + Phaser game code
+database.rules.json  - Firebase Realtime Database security rules (pasted into the console)
 GAME_DESIGN.md       - What the game is and what's in/out of scope
 ARCHITECTURE.md      - This file
 TODO.md              - Running list of planned work
@@ -232,6 +233,35 @@ the sprite toward those targets every frame instead:
   (`drawMinimap()`), and the hit-detection scan in `updateHook()` needed
   no changes — they already read `remote.sprite.x/y`/`remote.data`
   directly, so they pick up the smoothed position for free.
+
+## Database security (auth + rules)
+- Identity: at script load, `firebase.auth()` signs in anonymously with
+  `SESSION` persistence and `playerId` becomes the auth uid. Exposed as
+  the `authReady` promise, which never rejects: on failure it logs a
+  warning and leaves `playerId` as the old random `localStorage` id, so
+  the game still works against open rules. `TitleScene.startGame()`
+  waits on `authReady` before starting `MainScene`, since
+  `setupMultiplayer()` reads `playerId`.
+- Rules live in `database.rules.json` and are deployed by pasting them
+  into the Firebase console (no Firebase CLI setup in this repo). They
+  mirror the exact shape of every write in `index.html`:
+  - `/players/{uid}`: readable by any signed-in player, writable only by
+    that uid; must contain exactly the 10 fields `update()`'s
+    `playerRef.set()` writes.
+  - `/hits/{uid}/{hitId}`: readable only by `uid`; any signed-in player
+    may create a hit, only `uid` may delete one (`handleIncomingHit()`).
+  - `/fish/{id}`: readable by any signed-in player; create (from
+    `pushSwimmer()`) or delete (from `catchFish()`) only, never edit.
+  - Everything else is denied by default.
+- **Constants duplicated in the rules** (JSON has no comments, so they're
+  noted here): world size 4200x2800 (`WORLD_WIDTH/HEIGHT`) bounds fish
+  `cx/cy`; `MAX_HEALTH` = 100 bounds `health`; `PLAYER_HIT_FISH_STEAL_MAX`
+  = 2 bounds `fishStolen`; the nickname input's `maxlength` of 16 bounds
+  `nickname`. Changing any of these, or adding a field to a synced
+  record, means updating `database.rules.json` and re-publishing it,
+  or writes will start failing silently.
+- `.info/serverTimeOffset` is a special path that rules don't apply to,
+  so `serverNow()` works before sign-in completes.
 
 ## Lake background layering
 Two pieces, both sized to the world (`WORLD_WIDTH`/`WORLD_HEIGHT`), not

@@ -1,0 +1,49 @@
+{
+  "rules": {
+    "players": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['nx', 'ny', 'rotation', 'health', 'fishCount', 'sunk', 'hookOut', 'hookNx', 'hookNy', 'nickname'])",
+        "nx": { ".validate": "newData.isNumber() && newData.val() >= -0.5 && newData.val() <= 1.5" },
+        "ny": { ".validate": "newData.isNumber() && newData.val() >= -0.5 && newData.val() <= 1.5" },
+        "rotation": { ".validate": "newData.isNumber()" },
+        "health": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+        "fishCount": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+        "sunk": { ".validate": "newData.isBoolean()" },
+        "hookOut": { ".validate": "newData.isBoolean()" },
+        "hookNx": { ".validate": "newData.isNumber() && newData.val() >= -0.5 && newData.val() <= 1.5" },
+        "hookNy": { ".validate": "newData.isNumber() && newData.val() >= -0.5 && newData.val() <= 1.5" },
+        "nickname": { ".validate": "newData.isString() && newData.val().length <= 16" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "hits": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$hitId": {
+          ".write": "auth != null && ((!data.exists() && newData.exists()) || (!newData.exists() && auth.uid === $uid))",
+          ".validate": "newData.hasChildren(['fishStolen'])",
+          "fishStolen": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "fish": {
+      ".read": "auth != null",
+      "$fishId": {
+        ".write": "auth != null && (!data.exists() || !newData.exists())",
+        ".validate": "newData.hasChildren(['cx', 'cy', 'angle0', 'dir', 'spawnTime', 'isShark'])",
+        "cx": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4200" },
+        "cy": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2800" },
+        "angle0": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
+        "dir": { ".validate": "newData.val() === 1 || newData.val() === -1" },
+        "spawnTime": { ".validate": "newData.isNumber() && newData.val() >= now - 300000 && newData.val() <= now + 300000" },
+        "isShark": { ".validate": "newData.isBoolean()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

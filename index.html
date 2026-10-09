@@ -75,6 +75,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.70.0/phaser.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 // Touch-primary devices get a virtual joystick + hook button instead of
@@ -364,13 +365,28 @@ function serverNow() {
   return Date.now() + serverTimeOffset;
 }
 
-// Persisted in localStorage so refreshing the page keeps controlling the
-// same boat instead of spawning a new ghost every reload.
+// Player identity comes from Firebase Anonymous Auth, so the database
+// security rules (database.rules.json) can tell who's writing: a player
+// may only write their own /players/{uid} record and read their own
+// /hits/{uid} inbox. SESSION persistence keeps the same uid across a
+// refresh of this tab (same boat, no ghost left behind) while giving a
+// second tab its own uid — i.e. its own boat.
+//
+// The localStorage id is only a fallback for when sign-in fails (e.g.
+// Anonymous sign-in not enabled in the Firebase console yet). That
+// keeps the game playable while the database rules are still open;
+// once the locked-down rules are published, an unauthenticated client
+// can't write anything.
 let playerId = localStorage.getItem('playerId');
 if (!playerId) {
   playerId = 'p-' + Math.random().toString(36).slice(2, 10);
   localStorage.setItem('playerId', playerId);
 }
+const authReady = firebase.auth()
+  .setPersistence(firebase.auth.Auth.Persistence.SESSION)
+  .then(() => firebase.auth().signInAnonymously())
+  .then((cred) => { playerId = cred.user.uid; })
+  .catch((err) => console.warn('Anonymous sign-in failed, using local player id:', err.code || err));
 
 const NETWORK_SYNC_INTERVAL_MS = 100; // ~10 updates/sec written to Firebase
 const REMOTE_BOAT_LERP = 0.25; // used for both position and rotation smoothing in
@@ -729,7 +745,10 @@ class TitleScene extends Phaser.Scene {
     localStorage.setItem('nickname', nickname);
     nicknameInput.style.display = 'none';
     nicknameInput.blur(); // drop focus so a leftover keydown listener elsewhere doesn't type into it
-    this.scene.start('MainScene');
+    // Sign-in normally finished long before Play is pressed; waiting
+    // here just guarantees MainScene's Firebase setup uses the final
+    // playerId. authReady never rejects (see its .catch above).
+    authReady.then(() => this.scene.start('MainScene'));
   }
 }
 
