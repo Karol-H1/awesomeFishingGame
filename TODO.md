@@ -1009,9 +1009,21 @@
       enabled: `auth/configuration-not-found`, warning logged, game
       started and synced normally); the synced `/players` record has
       exactly the 10 fields the rules require.
-- [ ] Enable Anonymous sign-in in the Firebase console, then publish
-      `database.rules.json`, then re-verify on the live site (order
-      matters: publishing the rules first would lock out every client).
+- [x] Console setup done and rules published. Anonymous sign-in needed
+      two settings (the project was upgraded to Identity Platform for
+      30-day anonymous-account cleanup): the Anonymous provider enabled
+      AND Authentication > Settings > User actions > "Enable create
+      (sign-up)" checked. Missing either one fails with
+      `auth/admin-restricted-operation`.
+- [x] Verified after publishing: unauthenticated REST reads and writes
+      are denied; the game signs in anonymously, syncs its boat record,
+      and sees the shared fish pool (205 fish incl. 5 sharks); writing
+      another player's boat and editing an existing fish are both
+      rejected with PERMISSION_DENIED.
+- [ ] Two ghost boats left over from the switch (old `p-...` ids,
+      `p-lukmqhq1` and `p-tb1qskla`) are stuck in `/players`. No
+      signed-in player owns those ids, so no client can remove them —
+      delete them by hand in the Firebase console.
 - Not prevented (no server-side game logic): a determined player can
       still edit their own boat's stats or spam hits/fish within the
       validated ranges. The rules stop vandalism (wiping or rewriting
