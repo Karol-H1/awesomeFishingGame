@@ -1147,8 +1147,10 @@
       level 999 clamped to 5; a hook 35px from the big boat hit it
       (base radius 26). Five shop buttons fit at 667x375 (x 279-662,
       fish counter ends at 72).
-- [ ] Publish the updated rules, then push and live-check (player
-      records now include `hullLevel`; old rules reject the whole record).
+- [x] Rules published, then pushed. Live check as a signed-in client:
+      a level-5 record with health 225, fractional health (112.5), and
+      a record with no `hullLevel` were all accepted; `hullLevel` 6 and
+      health 226 were rejected. Test record removed afterwards.
 
 ## Next: rock garden
 - [ ] A rock garden somewhere on the map with gaps only small (low hull
