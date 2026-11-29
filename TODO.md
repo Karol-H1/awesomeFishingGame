@@ -1236,6 +1236,28 @@
 - Note: after a deploy, a phone may show the old look until the page
   is reloaded (browser cache).
 
+## Done (v49)
+- [x] Sharp rendering, reported as fuzzy boats (especially on mobile).
+      Two causes: the canvas drew at 1 pixel per CSS pixel, so phones
+      (2-3 physical pixels per CSS pixel) stretched it; and textures
+      were stored at 1x, then enlarged up to 1.6x for big hulls. Now the
+      canvas renders at the device pixel ratio (capped at 3), cameras
+      zoom by DPR to keep all layout in CSS pixels, text renders at DPR,
+      and every texture (files and code drawings) is stored at
+      TEXTURE_RES = ceil(DPR x 1.6) (max 5) with WORLD_OBJECT_SCALE
+      compensating. See ARCHITECTURE.md "High-density screens".
+- [x] Verified at DPR 1 and with `?dpr=3` (canvas 2100x1260 shown at
+      700x420): hitboxes unchanged (boat 54x18, rock radius 20,
+      driftwood 46x16) and on-screen sizes unchanged (boat 76x34, fish
+      13/20/32, shop icons at UPGRADE_ICON_SIZE); title screen lines up
+      with the HTML nickname box; real clicks on Play and on a shop
+      button worked (bought Boat Speed, no accidental cast); the screen
+      center maps to the camera's world center; the hook button cast on
+      a real tap; joystick math gives (1,0) / (0,-1) for right / up.
+      Level-5 and level-3 boats look sharp in a screenshot.
+- [ ] Confirm on a real phone that it's sharp and that touch controls
+      still feel right (the browser pane can only simulate DPR).
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the

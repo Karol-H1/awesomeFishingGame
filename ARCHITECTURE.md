@@ -285,15 +285,47 @@ the sprite toward those targets every frame instead:
   and an optional `file`. `MainScene.preload()` loads only entries with
   a file (under a temporary `<key>__file` key); `prepareTextures()`, the
   first thing in `create()`, draws each loaded file into a canvas texture
-  under the real key at exactly the listed size, then runs every
-  `create*Texture()` drawer, each of which skips its key if a file
-  already filled it. A missing or broken file logs a warning and falls
-  back to the drawing.
-- Resizing on load means no gameplay code knows a file's own
-  resolution. That matters most for the boat: Matter bodies scale with
-  their sprite's scale, so a 4x-resolution image would otherwise need
-  its hitbox rescaled too. It costs nothing visible, since Phaser
-  renders at one canvas pixel per CSS pixel.
+  under the real key at `TEXTURE_RES` times the listed size, then runs
+  every `create*Texture()` drawer through `bakeTexture()` (which sets the
+  Graphics object's scale to `TEXTURE_RES` before
+  `generateTexture()`, so code drawings are rasterized sharp too), each
+  skipping its key if a file already filled it. A missing or broken file
+  logs a warning and falls back to the drawing.
+- Every texture is at the same `TEXTURE_RES`, and every sprite uses
+  `WORLD_OBJECT_SCALE` (= 1 / `TEXTURE_RES`), so in-game sizes never
+  depend on a file's resolution. HUD images (shop icons, the hook-button
+  icon) scale by 1 / `TEXTURE_RES` the same way, and the water
+  tileSprite uses `setTileScale(WORLD_OBJECT_SCALE)`.
+- Matter bodies: measured that a body created with `setRectangle()` or
+  `setCircle()` takes the given size in world units regardless of the
+  sprite's current scale, while later `setScale()` calls resize it by
+  the *change* in scale. So bodies are created after
+  `setScale(WORLD_OBJECT_SCALE)` with plain world sizes (no longer
+  multiplied by `WORLD_OBJECT_SCALE`), and the hull's
+  `setScale(WORLD_OBJECT_SCALE * hullScale)` still grows them by
+  exactly `hullScale`.
+
+## High-density screens (DPR)
+- `DPR` = `window.devicePixelRatio`, capped at 3 (`?dpr=N` in the URL
+  overrides it, for testing). The Phaser config makes the canvas
+  `WIDTH * DPR` x `HEIGHT * DPR` internally with `zoom: 1 / DPR`, so it
+  displays at the window's CSS size but draws at the screen's real
+  density. Before this the browser stretched a CSS-sized canvas 2-3x on
+  phones, which is what made everything look fuzzy.
+- All layout stays in CSS pixels (`WIDTH`/`HEIGHT`). Cameras make up
+  the difference: the main camera's zoom is `DPR` times the range zoom
+  (`updateRangeZoom()`), and screen-space cameras (`uiCamera`, the
+  title screen's camera) go through `createUiCamera()`: zoom `DPR`
+  with origin (0, 0), so layout (0, 0) stays at the screen's top-left.
+- Pointer positions arrive in canvas pixels. Phaser's own hit tests
+  (zones, buttons) and `cameras.main.getWorldPoint()` handle that
+  through the cameras; the two places that compare a pointer to HUD
+  layout directly (the HUD-strip check in the click-to-cast handler,
+  and `updateJoystickFromPointer()`) convert with `toScreenPoint()`.
+- Text: `this.add.text()` is patched once at load to default its style's
+  `resolution` to `DPR`, so text is drawn at screen density too.
+- `TEXTURE_RES` = ceil(DPR x 1.6), capped at 5: enough for the largest a
+  sprite is ever drawn (a level-5 hull at 1.6x on a 3x screen).
 - Textures persist across scene restarts, so files load once per page
   load and drawers run once per key.
 - `FILE_TEXTURES` records which keys came from files. Code-drawn fish

@@ -14,13 +14,14 @@ halfway through.
   or fish points to the right edge of the image). The game rotates it.
 - **Background:** transparent, except the water tile.
 - **Format:** PNG or SVG.
-- **Size:** draw at the size listed, or at an exact multiple of it with
-  the same proportions (2x, 4x...). The game shrinks it to the listed
-  size on load. The game renders at one canvas pixel per screen point,
-  so nothing beyond the listed size is visible anyway. Drawing bigger
-  is fine; it just gets resized.
-- **Pixel art:** if you go for pixel art, draw it at exactly the listed
-  size (1x). Resizing a multiple works but softens hard pixel edges.
+- **Size:** sizes below are in-game sizes. Phones show the game at up
+  to 3x screen density and big hulls are enlarged 1.6x, so the game
+  stores every texture at up to 5x its listed size. **SVG is best**: it
+  stays sharp at any size. For PNG, draw at 4x or 5x the listed size
+  with the same proportions; a 1x PNG will look soft on phones.
+- **Pixel art:** if you go for pixel art, draw it at the listed size
+  (1x) or an exact multiple, and know that the game smooths it when
+  resizing, which softens hard pixel edges.
 - **Hitboxes don't change with art.** Collisions use fixed shapes listed
   below. Keep the solid part of each object inside its hitbox, or
   players will see things touch without colliding (or the reverse).

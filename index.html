@@ -140,6 +140,48 @@ if (IS_TOUCH_DEVICE && window.innerHeight > window.innerWidth) {
 const WIDTH = window.innerWidth;
 const HEIGHT = window.innerHeight;
 
+// Sharp rendering on high-density screens. Phones (and many laptops)
+// have 2-3 physical pixels per CSS pixel; a canvas sized in CSS pixels
+// gets stretched by the browser to fill them, which made everything
+// look fuzzy. So the canvas is DPR times bigger internally (see the
+// Phaser config's width/height/zoom at the bottom), every camera zooms
+// in by DPR (see createUiCamera() and updateRangeZoom()), and pointer
+// positions come in at that size too (see toScreenPoint()). All layout
+// code still works in CSS pixels (WIDTH/HEIGHT); nothing else changes.
+// Capped at 3: beyond that the extra pixels cost GPU time for no
+// visible gain. ?dpr=N in the URL overrides it, for testing.
+const DPR = Math.min(3, Number(new URLSearchParams(location.search).get('dpr')) || window.devicePixelRatio || 1);
+
+// Every texture is stored at TEXTURE_RES times its in-game size, so it
+// stays sharp at the biggest it's ever drawn on screen: DPR times the
+// largest hull scale (1.6x at hull level 5). Sprites compensate with
+// WORLD_OBJECT_SCALE (1 / TEXTURE_RES), so in-game sizes never change.
+const MAX_SPRITE_ENLARGEMENT = 1.6; // hullScale(UPGRADE_HULL_MAX_PURCHASES); spelled out since that's defined further down
+const TEXTURE_RES = Math.min(5, Math.ceil(DPR * MAX_SPRITE_ENLARGEMENT));
+
+// Text renders at the screen's real density too (Phaser text is drawn
+// to its own small canvas first, at 1x by default). Patched in once
+// here so every this.add.text() picks it up.
+{
+  const addText = Phaser.GameObjects.GameObjectFactory.prototype.text;
+  Phaser.GameObjects.GameObjectFactory.prototype.text = function (x, y, text, style) {
+    return addText.call(this, x, y, text, Object.assign({ resolution: DPR }, style));
+  };
+}
+
+// A camera that shows screen-space layout (WIDTH x HEIGHT CSS pixels) on
+// the DPR-sized canvas: zoomed in by DPR around its top-left corner, so
+// layout coordinate (0, 0) stays at the top-left of the screen.
+function createUiCamera(camera) {
+  return camera.setZoom(DPR).setOrigin(0, 0);
+}
+
+// Pointer positions arrive in the canvas's internal (DPR-sized) pixels;
+// HUD hit tests that compare against WIDTH/HEIGHT layout need CSS pixels.
+function toScreenPoint(pointer) {
+  return { x: pointer.x / DPR, y: pointer.y / DPR };
+}
+
 // Every fixed-pixel HUD size below (buttons, joystick, HUD text...) was
 // originally tuned looking at a normal desktop browser window. A phone
 // in landscape is much shorter, so without this, those same fixed sizes
@@ -178,11 +220,14 @@ const WORLD_HEIGHT = Math.round(WORLD_REFERENCE_H * WORLD_SIZE_MULTIPLIER);
 // by UI_SCALE — the world, and everything in it (boat, rocks, hitboxes,
 // hook range...), is the same size for every player regardless of their
 // screen, unlike the old "the world IS the screen" model where shrinking
-// things to fit a small screen made sense. WORLD_OBJECT_SCALE replaces
-// the old per-viewer `.setScale(UI_SCALE)` on world sprites — always 1,
-// named so it's easy to find every place that intentionally uses a fixed
-// world scale instead of a screen-relative one.
-const WORLD_OBJECT_SCALE = 1;
+// things to fit a small screen made sense. WORLD_OBJECT_SCALE is the
+// scale every world sprite uses: textures are stored at TEXTURE_RES
+// times their in-game size (for sharpness), so this shrinks them back to
+// exactly their in-game size. Matter bodies are created in world units
+// AFTER this scale is applied (setRectangle/setCircle sizes aren't
+// multiplied by it), and later setScale() calls only resize a body by
+// the change in scale, so hitboxes don't depend on TEXTURE_RES at all.
+const WORLD_OBJECT_SCALE = 1 / TEXTURE_RES;
 const BORDER = 60;  // land ring thickness — equal on all four sides now (no more HUD-reserved taller top, see step 3 below)
 const BEACH = 20;   // thickness of the sand band, the inner part of the border, next to the water
 const BOAT_SPEED = 100; // starting speed (up from 75, reported as a little slow) — "increase boat speed" is an upgrade, see UPGRADE_SPEED_INCREMENT
@@ -655,6 +700,7 @@ class TitleScene extends Phaser.Scene {
   }
 
   create() {
+    createUiCamera(this.cameras.main); // the title screen is all screen-space layout, see DPR
     // The HTML hint bar describes gameplay controls that don't apply
     // yet — stay hidden until MainScene reveals it.
     document.getElementById('hint').style.display = 'none';
@@ -999,22 +1045,33 @@ class MainScene extends Phaser.Scene {
     }
   }
 
-  // Resizes each loaded art file into its real key at exactly the size the
-  // game uses (TEXTURE_SPECS), then draws every key that still has no
-  // texture in code. The game canvas renders at 1 canvas pixel per CSS
-  // pixel, so a texture at its on-screen size loses no visible detail,
-  // and resizing here means no gameplay code needs to know about the
+  // Resizes each loaded art file into its real key at TEXTURE_RES times
+  // the size the game uses (TEXTURE_SPECS), then draws every key that
+  // still has no texture in code, at that same resolution (see
+  // bakeTexture()). Every texture ends up at the same TEXTURE_RES, which
+  // WORLD_OBJECT_SCALE undoes, so no gameplay code needs to know about a
   // file's own resolution.
+  // Saves a Graphics drawing (drawn at 1x, in in-game coordinates) as a
+  // texture at TEXTURE_RES times that size. Graphics.generateTexture()
+  // honors the object's scale, so the shapes are rasterized sharp rather
+  // than enlarged afterwards. Skips keys a file already filled.
+  bakeTexture(g, key, w, h) {
+    if (this.textures.exists(key)) return;
+    g.setScale(TEXTURE_RES);
+    g.generateTexture(key, Math.round(w * TEXTURE_RES), Math.round(h * TEXTURE_RES));
+  }
+
   prepareTextures() {
     for (const spec of TEXTURE_SPECS) {
       const srcKey = spec.key + TEXTURE_SOURCE_SUFFIX;
       if (this.textures.exists(spec.key) || !this.textures.exists(srcKey)) continue;
       const src = this.textures.get(srcKey).getSourceImage();
-      const canvasTex = this.textures.createCanvas(spec.key, spec.w, spec.h);
+      const w = Math.round(spec.w * TEXTURE_RES), h = Math.round(spec.h * TEXTURE_RES);
+      const canvasTex = this.textures.createCanvas(spec.key, w, h);
       const ctx = canvasTex.getContext();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(src, 0, 0, spec.w, spec.h);
+      ctx.drawImage(src, 0, 0, w, h);
       canvasTex.refresh();
       this.textures.remove(srcKey);
       FILE_TEXTURES.add(spec.key);
@@ -1058,7 +1115,7 @@ class MainScene extends Phaser.Scene {
     // real risk on lower-end mobile. Border/beach/grass ring drawn
     // straight into the scene in createBorderGraphics(), for the same
     // reason — see its comment for why that one's fine left un-baked.
-    this.add.tileSprite(0, 0, WORLD_WIDTH, WORLD_HEIGHT, 'waterTileTexture').setOrigin(0, 0);
+    this.add.tileSprite(0, 0, WORLD_WIDTH, WORLD_HEIGHT, 'waterTileTexture').setOrigin(0, 0).setTileScale(WORLD_OBJECT_SCALE);
     this.createBorderGraphics();
 
     // Random spawn point (see pickSpawnPoint()), re-rolled on every
@@ -1122,7 +1179,7 @@ class MainScene extends Phaser.Scene {
     // the main camera is doing. Everything already marked
     // .setScrollFactor(0) is claimed by this camera (see the ignore-list
     // split at the end of create()) — no per-element changes needed there.
-    this.uiCamera = this.cameras.add(0, 0, WIDTH, HEIGHT);
+    this.uiCamera = createUiCamera(this.cameras.add(0, 0, WIDTH * DPR, HEIGHT * DPR));
 
     // Rocks scattered across the lake (see ROCK_POSITIONS). Static —
     // they never move — but still need a physics body to collide with.
@@ -1131,7 +1188,7 @@ class MainScene extends Phaser.Scene {
       const pos = this.fromLakeFraction(nx, ny);
       const rock = this.matter.add.image(pos.x, pos.y, 'rockTexture');
       rock.setScale(WORLD_OBJECT_SCALE);
-      rock.setCircle(ROCK_RADIUS * WORLD_OBJECT_SCALE);
+      rock.setCircle(ROCK_RADIUS); // world units, see WORLD_OBJECT_SCALE
       rock.setStatic(true);
       return rock;
     });
@@ -1159,7 +1216,7 @@ class MainScene extends Phaser.Scene {
       // (see below) also rotates its Matter body in place, so building
       // the body pre-rotated here as well would double up and leave
       // the vertical piece's hitbox pointing the wrong way again.
-      sprite.setRectangle(DRIFTWOOD_LEN * WORLD_OBJECT_SCALE, DRIFTWOOD_WIDTH * WORLD_OBJECT_SCALE);
+      sprite.setRectangle(DRIFTWOOD_LEN, DRIFTWOOD_WIDTH); // world units, see WORLD_OBJECT_SCALE
       if (driftConfig.axis === 'y') {
         // Texture is drawn lying flat (long edge horizontal); rotating
         // a quarter turn makes both the visible log and its physics
@@ -1263,7 +1320,7 @@ class MainScene extends Phaser.Scene {
         // Screen-space check (pointer.y), not world-space — the HUD is a
         // fixed screen overlay now, not part of the scrolling world, so
         // it no longer corresponds to any particular world coordinate.
-        if (pointer.y < TOP_HUD_HEIGHT) return; // clicks on the HUD strip shouldn't cast the hook
+        if (toScreenPoint(pointer).y < TOP_HUD_HEIGHT) return; // clicks on the HUD strip shouldn't cast the hook
         // pointer.worldX/worldY reflect whichever camera Phaser most
         // recently hit-tested the pointer against — with two overlapping
         // full-screen cameras (see uiCamera above) that's not reliably
@@ -1899,8 +1956,10 @@ class MainScene extends Phaser.Scene {
   updateRangeZoom(animate) {
     const available = Math.min(WIDTH, HEIGHT) / 2 - ZOOM_RANGE_MARGIN;
     const targetZoom = Phaser.Math.Clamp(available / this.hookRange, MIN_RANGE_ZOOM, 1);
-    if (animate) this.cameras.main.zoomTo(targetZoom, 500, 'Sine.easeInOut');
-    else this.cameras.main.setZoom(targetZoom);
+    // Times DPR: the main camera always zooms in by the screen density
+    // (see DPR), on top of the range zoom-out.
+    if (animate) this.cameras.main.zoomTo(targetZoom * DPR, 500, 'Sine.easeInOut');
+    else this.cameras.main.setZoom(targetZoom * DPR);
   }
 
   // Shared by both the click handler and the spacebar auto-aim: sends
@@ -2015,7 +2074,7 @@ class MainScene extends Phaser.Scene {
     hookButtonGraphics.fillCircle(hx, hy, HOOK_BUTTON_RADIUS);
     hookButtonGraphics.lineStyle(2, 0xffffff, 0.6);
     hookButtonGraphics.strokeCircle(hx, hy, HOOK_BUTTON_RADIUS);
-    this.add.image(hx, hy, 'hookTexture').setScale(2.5 * TOUCH_UI_SCALE).setDepth(DEPTH_TOUCH_UI + 1).setScrollFactor(0);
+    this.add.image(hx, hy, 'hookTexture').setScale(2.5 * TOUCH_UI_SCALE / TEXTURE_RES).setDepth(DEPTH_TOUCH_UI + 1).setScrollFactor(0);
 
     const hookZone = this.add.zone(hx, hy, HOOK_BUTTON_RADIUS * 2, HOOK_BUTTON_RADIUS * 2).setScrollFactor(0);
     hookZone.setInteractive();
@@ -2023,8 +2082,9 @@ class MainScene extends Phaser.Scene {
   }
 
   updateJoystickFromPointer(pointer) {
-    const dx = pointer.x - this.joystickCenter.x;
-    const dy = pointer.y - this.joystickCenter.y;
+    const p = toScreenPoint(pointer);
+    const dx = p.x - this.joystickCenter.x;
+    const dy = p.y - this.joystickCenter.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
     const clampedDist = Math.min(dist, JOYSTICK_BASE_RADIUS);
 
@@ -2409,7 +2469,7 @@ class MainScene extends Phaser.Scene {
       // upgrade, same info a player would otherwise get from hovering/
       // tapping, and dropping it frees the whole button for a bigger,
       // more legible icon on a small screen instead of three cramped rows.
-      const icon = this.add.image(x + UPGRADE_BUTTON_W / 2, y + iconOffsetY, def.icon).setDepth(DEPTH_TOUCH_UI).setScrollFactor(0);
+      const icon = this.add.image(x + UPGRADE_BUTTON_W / 2, y + iconOffsetY, def.icon).setScale(1 / TEXTURE_RES).setDepth(DEPTH_TOUCH_UI).setScrollFactor(0);
 
       const costText = this.add.text(x + UPGRADE_BUTTON_W / 2, y + costOffsetY, def.cost + ' fish', {
         fontFamily: 'sans-serif',
@@ -2654,7 +2714,7 @@ class MainScene extends Phaser.Scene {
       }
       g.strokePath();
     }
-    g.generateTexture('waterTileTexture', size, size);
+    this.bakeTexture(g, 'waterTileTexture', size, size);
     g.destroy();
   }
 
@@ -2775,7 +2835,7 @@ class MainScene extends Phaser.Scene {
       seatX + 13, h / 2
     );
 
-    g.generateTexture(key, w, h);
+    this.bakeTexture(g, key, w, h);
     g.destroy();
   }
 
@@ -2808,7 +2868,7 @@ class MainScene extends Phaser.Scene {
       seatX + 13, h / 2
     );
 
-    g.generateTexture('sunkTexture', w, h);
+    this.bakeTexture(g, 'sunkTexture', w, h);
     g.destroy();
   }
 
@@ -2828,7 +2888,7 @@ class MainScene extends Phaser.Scene {
     g.fillStyle(0xdddddd, 1);
     g.fillCircle(w * 0.8, h / 2, 1.6 * (w / FISH_TEX_W));
 
-    g.generateTexture(key, w, h);
+    this.bakeTexture(g, key, w, h);
     g.destroy();
   }
 
@@ -2870,7 +2930,7 @@ class MainScene extends Phaser.Scene {
     g.fillStyle(0x111111, 1);
     g.fillCircle(w * 0.78, h * 0.46, 1.8);
 
-    g.generateTexture('sharkTexture', w, h);
+    this.bakeTexture(g, 'sharkTexture', w, h);
     g.destroy();
   }
 
@@ -2887,7 +2947,7 @@ class MainScene extends Phaser.Scene {
     g.arc(size / 2 - 3, size - 6, 3, 0, Math.PI * 1.4, false);
     g.strokePath();
 
-    g.generateTexture('hookTexture', size, size);
+    this.bakeTexture(g, 'hookTexture', size, size);
     g.destroy();
   }
 
@@ -2917,7 +2977,7 @@ class MainScene extends Phaser.Scene {
       g.lineTo(lo, lo);
       g.closePath();
       g.fillPath();
-      if (!this.textures.exists('iconRepairTexture')) g.generateTexture('iconRepairTexture', s, s); // skip if a file already filled it
+      this.bakeTexture(g, 'iconRepairTexture', s, s);
       g.destroy();
     }
 
@@ -2930,7 +2990,7 @@ class MainScene extends Phaser.Scene {
       g.lineStyle(3, 0xffffff, 0.6);
       g.lineBetween(s * 0.04, s * 0.32, s * 0.24, s * 0.32);
       g.lineBetween(s * 0.04, s * 0.68, s * 0.24, s * 0.68);
-      if (!this.textures.exists('iconSpeedTexture')) g.generateTexture('iconSpeedTexture', s, s); // skip if a file already filled it
+      this.bakeTexture(g, 'iconSpeedTexture', s, s);
       g.destroy();
     }
 
@@ -2942,7 +3002,7 @@ class MainScene extends Phaser.Scene {
       g.strokeCircle(s / 2, s / 2, s * 0.24);
       g.fillStyle(0xffffff, 1);
       g.fillCircle(s / 2, s / 2, s * 0.07);
-      if (!this.textures.exists('iconRangeTexture')) g.generateTexture('iconRangeTexture', s, s); // skip if a file already filled it
+      this.bakeTexture(g, 'iconRangeTexture', s, s);
       g.destroy();
     }
 
@@ -2959,7 +3019,7 @@ class MainScene extends Phaser.Scene {
       g.lineTo(s * 0.55, s * 0.4);
       g.closePath();
       g.fillPath();
-      if (!this.textures.exists('iconHookSpeedTexture')) g.generateTexture('iconHookSpeedTexture', s, s); // skip if a file already filled it
+      this.bakeTexture(g, 'iconHookSpeedTexture', s, s);
       g.destroy();
     }
 
@@ -2985,7 +3045,7 @@ class MainScene extends Phaser.Scene {
       g.lineTo(s * 0.15, s * 0.22);
       g.closePath();
       g.fillPath();
-      if (!this.textures.exists('iconHullTexture')) g.generateTexture('iconHullTexture', s, s); // skip if a file already filled it
+      this.bakeTexture(g, 'iconHullTexture', s, s);
       g.destroy();
     }
   }
@@ -3022,7 +3082,7 @@ class MainScene extends Phaser.Scene {
     g.fillStyle(colors.light, 0.6);
     g.fillEllipse(cx + 4 * k, cy - 6 * k, 10 * k, 7 * k);
 
-    g.generateTexture(key, size, size);
+    this.bakeTexture(g, key, size, size);
     g.destroy();
   }
 
@@ -3049,7 +3109,7 @@ class MainScene extends Phaser.Scene {
     g.lineBetween(h * 0.9, h * 0.3, w - h * 0.9, h * 0.3);
     g.lineBetween(h * 0.9, h * 0.7, w - h * 0.9, h * 0.7);
 
-    g.generateTexture('driftwoodTexture', w, h);
+    this.bakeTexture(g, 'driftwoodTexture', w, h);
     g.destroy();
   }
 }
@@ -3058,8 +3118,11 @@ const config = {
   type: Phaser.AUTO,
   parent: 'game-container',
   backgroundColor: '#3a7bd5',
-  width: WIDTH,
-  height: HEIGHT,
+  // Internal canvas size is DPR times the window, displayed at the
+  // window's CSS size (zoom), so it's drawn at the screen's real density.
+  width: WIDTH * DPR,
+  height: HEIGHT * DPR,
+  zoom: 1 / DPR,
   input: {
     activePointers: 3 // joystick + hook button need to work as simultaneous touches
   },
