@@ -1401,6 +1401,22 @@
   is the HUD itself (panels, buttons, health bars), which is still drawn
   in code.
 
+## Done (v59)
+- [x] Rock foam ring removed (requested): the dotted ring is gone and the
+      boulder is scaled 1.1x to fill its radius-20 hitbox instead.
+- [x] Rock clusters (requested): each former single rock is now a ring
+      of 3-6 rocks (`ROCK_LAYOUT`, seeded per cluster: count, ring angle,
+      size 0.85-1.1x with the hitbox scaled to match, jitter, rotation).
+      49 rocks in 11 clusters. One cluster center moved from x 0.40 to
+      0.37 because its ring would have reached the x=0.42 log lane.
+      Spawn avoidance now checks every rock.
+- [x] Driftwood enlarged 46x16 -> 72x25 (requested; texture and hitbox).
+- [x] Verified in game: 49 rock bodies with hitboxes matching their
+      drawn size (radius 17-21), no overlaps, min 56px from any log
+      lane, none in a garden or near the shore, 3000 spawns never
+      touching a rock; pushing into a rock cost 10 health over 1.6s and
+      stopped at its edge; log body and sprite both 72x25.
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the

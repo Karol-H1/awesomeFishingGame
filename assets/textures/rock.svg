@@ -1,6 +1,6 @@
 <!-- Rock (deals damage), seen from above. Drawn at 8x (320x320) of the game's 40x40; the hitbox is a
-     circle of radius 20, i.e. this whole image. The boulder itself is a bit smaller, and the white foam
-     ring around it reaches the hitbox's edge, so the foam shows exactly where a boat will hit.
+     circle of radius 20, i.e. this whole image, and the boulder (scaled up 1.1x) fills it, so its edge
+     is where a boat hits. (An earlier version had a dotted foam ring marking the hitbox; removed.)
      Rotated per rock in the game, so it's drawn to look fine at any angle. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
   <defs>
@@ -8,10 +8,7 @@
       <polygon points="160,24 228,40 282,96 296,160 270,232 214,284 150,292 88,270 38,214 26,148 52,84 104,36"/>
     </clipPath>
   </defs>
-  <g stroke-linejoin="round" stroke-linecap="round">
-    <!-- foam ring, out to the hitbox edge -->
-    <circle cx="160" cy="160" r="152" fill="#ffffff" opacity="0.28"/>
-    <circle cx="160" cy="160" r="146" fill="none" stroke="#ffffff" stroke-width="9" stroke-dasharray="46 22" opacity="0.75"/>
+  <g stroke-linejoin="round" stroke-linecap="round" transform="translate(160 160) scale(1.1) translate(-160 -160)">
     <!-- boulder -->
     <polygon points="160,24 228,40 282,96 296,160 270,232 214,284 150,292 88,270 38,214 26,148 52,84 104,36" fill="#7d8794"/>
     <g clip-path="url(#stone)">

@@ -140,13 +140,16 @@ the boat contained.
 
 ## Hazards
 - Art: rocks are jagged gray granite boulders with moss and barnacles,
-  ringed by white foam that marks exactly where a boat will hit (each
-  rock turned to a different fixed angle); driftwood is a whole, cleanly
-  cut log with tree rings at both ends, bark, knots, moss and a branch
-  stub, pushing a little foam ahead of it.
-- **12 rocks** are scattered across the world (`ROCK_POSITIONS`) — up
-  from 5 when the world became ~12x bigger in area (see Screen / world
-  size). Colliding with one costs the boat 5% health. Staying in
+  each a different size and angle; driftwood is a whole, cleanly cut
+  log with tree rings at both ends, bark, knots, moss and a branch stub,
+  pushing a little foam ahead of it. Logs are 72x25 (about a rowboat's
+  length), up from 46x16, which read as too small.
+- **Rock clusters:** 11 spots across the lake (`ROCK_POSITIONS`), each a
+  ring of 3-6 rocks (49 in all) with seeded sizes (0.85-1.1x), angles
+  and jitter, so every player sees the same layout (`ROCK_LAYOUT`). Gaps
+  in a ring are 14-22px, so a small boat can slip into the middle and
+  back out. All clusters stay at least 56px from every driftwood lane
+  and out of the rock gardens. Colliding with a rock costs the boat 5% health. Staying in
   contact keeps costing 5% once per second (a 1-second cooldown shared
   across every hazard, rocks and driftwood alike), so leaning on a
   rock or getting shoved along by a log keeps hurting, but never
