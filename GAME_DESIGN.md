@@ -139,6 +139,11 @@ the boat contained.
   anyone.
 
 ## Hazards
+- Art: rocks are jagged gray granite boulders with moss and barnacles,
+  ringed by white foam that marks exactly where a boat will hit (each
+  rock turned to a different fixed angle); driftwood is a weathered log
+  with a tree-ring cut end and a broken front end pushing foam, and a
+  little turtle riding it.
 - **12 rocks** are scattered across the world (`ROCK_POSITIONS`) — up
   from 5 when the world became ~12x bigger in area (see Screen / world
   size). Colliding with one costs the boat 5% health. Staying in

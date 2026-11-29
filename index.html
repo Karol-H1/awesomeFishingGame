@@ -733,9 +733,9 @@ const TEXTURE_SPECS = [
   { key: 'fishBassTexture', ...fishKindSize('bass'), file: 'assets/textures/fish-bass.svg' },
   { key: 'fishCatfishTexture', ...fishKindSize('catfish'), file: 'assets/textures/fish-catfish.svg' },
   { key: 'sharkTexture', w: SHARK_TEX_W, h: SHARK_TEX_H, file: 'assets/textures/shark.svg' },
-  { key: 'rockTexture', w: ROCK_RADIUS * 2, h: ROCK_RADIUS * 2, file: null },
+  { key: 'rockTexture', w: ROCK_RADIUS * 2, h: ROCK_RADIUS * 2, file: 'assets/textures/rock.svg' },
   { key: 'gardenRockTexture', w: GARDEN_ROCK_RADIUS * 2, h: GARDEN_ROCK_RADIUS * 2, file: null },
-  { key: 'driftwoodTexture', w: DRIFTWOOD_LEN, h: DRIFTWOOD_WIDTH, file: null },
+  { key: 'driftwoodTexture', w: DRIFTWOOD_LEN, h: DRIFTWOOD_WIDTH, file: 'assets/textures/driftwood.svg' },
   { key: 'hookTexture', w: HOOK_TEX_SIZE, h: HOOK_TEX_SIZE, file: 'assets/textures/hook.svg' },
   { key: 'hookTrebleTexture', w: 22, h: 14, file: 'assets/textures/hook-treble.svg' },
   { key: 'hookHarpoonTexture', w: 44, h: 14, file: 'assets/textures/hook-harpoon.svg' },
@@ -1269,12 +1269,13 @@ class MainScene extends Phaser.Scene {
     // Rocks scattered across the lake (see ROCK_POSITIONS). Static —
     // they never move — but still need a physics body to collide with.
     // A circular body suits a round rock better than a rectangle would.
-    this.rocks = ROCK_POSITIONS.map(({ nx, ny }) => {
+    this.rocks = ROCK_POSITIONS.map(({ nx, ny }, i) => {
       const pos = this.fromLakeFraction(nx, ny);
       const rock = this.matter.add.image(pos.x, pos.y, 'rockTexture');
       rock.setScale(WORLD_OBJECT_SCALE);
       rock.setCircle(ROCK_RADIUS); // world units, see WORLD_OBJECT_SCALE
       rock.setStatic(true);
+      rock.setRotation(i * 2.4); // fixed per rock (same for every player) so they don't all look stamped; the hitbox is a circle, so rotation doesn't matter
       return rock;
     });
 

@@ -1339,6 +1339,21 @@
       float, both lines start at their rod tips, the hook-button icon
       shows the new float for the rowboat.
 
+## Done (v55)
+- [x] Rock and driftwood art (rock garden boulders deliberately left for
+      later). `rock.svg`: faceted granite boulder with cracks, moss and
+      barnacles, sitting in a foam ring that ends exactly at the radius-20
+      hitbox; rocks now each get a fixed rotation (`i * 2.4`) so they
+      don't look identical. `driftwood.svg`: weathered log facing its
+      direction of travel (right; vertical logs are rotated so they face
+      down, their direction), tree-ring cut back end, broken front end
+      with foam, bark, knots, branch stub, moss, and a turtle riding it.
+- [x] Verified in game: both loaded from files; hitboxes unchanged
+      (rock radius 20, log 46x16, shown at 40 and 46x16); a horizontal
+      and a vertical log both show their foam on the side they move
+      toward; readable at normal zoom.
+- [ ] Remaining art: rock garden boulders, the five shop icons.
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the

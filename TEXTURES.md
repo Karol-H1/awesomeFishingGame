@@ -85,9 +85,9 @@ recognizable: thin minnow, chunky bass, whiskered catfish.
 
 | Key | What | Size | Hitbox |
 |---|---|---|---|
-| `rockTexture` | normal rock (deals damage) | 40 x 40 | circle, radius 20 |
+| `rockTexture` | normal rock (deals damage) | 40 x 40 | circle, radius 20. **done** — `rock.svg`: jagged gray granite boulder (lit and shadowed faces, cracks, moss, barnacles) in a white foam ring that reaches exactly the hitbox edge. Each rock gets its own fixed rotation in game |
 | `gardenRockTexture` | rock garden boulder | 52 x 52 | circle, radius 26 |
-| `driftwoodTexture` | floating log, lying flat | 46 x 16 | 46 x 16 rectangle |
+| `driftwoodTexture` | floating log, lying flat | 46 x 16 | 46 x 16 rectangle. **done** — `driftwood.svg`: weathered log drifting RIGHT (tree-ring cut at the back, jagged broken front pushing foam, bark grooves, knots, branch stub, moss) with a turtle riding it. Fills its hitbox |
 
 - Rocks are seen from above and rotated randomly, so any orientation
   should look fine.

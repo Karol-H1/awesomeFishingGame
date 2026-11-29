@@ -1,0 +1,40 @@
+<!-- Rock (deals damage), seen from above. Drawn at 8x (320x320) of the game's 40x40; the hitbox is a
+     circle of radius 20, i.e. this whole image. The boulder itself is a bit smaller, and the white foam
+     ring around it reaches the hitbox's edge, so the foam shows exactly where a boat will hit.
+     Rotated per rock in the game, so it's drawn to look fine at any angle. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <defs>
+    <clipPath id="stone">
+      <polygon points="160,24 228,40 282,96 296,160 270,232 214,284 150,292 88,270 38,214 26,148 52,84 104,36"/>
+    </clipPath>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- foam ring, out to the hitbox edge -->
+    <circle cx="160" cy="160" r="152" fill="#ffffff" opacity="0.28"/>
+    <circle cx="160" cy="160" r="146" fill="none" stroke="#ffffff" stroke-width="9" stroke-dasharray="46 22" opacity="0.75"/>
+    <!-- boulder -->
+    <polygon points="160,24 228,40 282,96 296,160 270,232 214,284 150,292 88,270 38,214 26,148 52,84 104,36" fill="#7d8794"/>
+    <g clip-path="url(#stone)">
+      <!-- lit top-left face, shadowed bottom-right face -->
+      <polygon points="104,36 160,24 228,40 200,120 120,150 26,148 52,84" fill="#a3adb9"/>
+      <polygon points="296,160 270,232 214,284 150,292 170,200 230,170" fill="#5d6672"/>
+      <polygon points="120,150 200,120 230,170 170,200" fill="#8b95a2"/>
+      <!-- moss on top -->
+      <path d="M80 80 Q100 56 130 62 Q150 70 140 90 Q118 104 92 98 Q74 94 80 80 Z" fill="#5f9e47"/>
+      <path d="M92 84 Q108 70 126 76" fill="none" stroke="#86c264" stroke-width="7"/>
+    </g>
+    <polygon points="160,24 228,40 282,96 296,160 270,232 214,284 150,292 88,270 38,214 26,148 52,84 104,36" fill="none" stroke="#2a2f36" stroke-width="10"/>
+    <!-- ridges and cracks -->
+    <path d="M120 150 L200 120 L230 170 L170 200 Z" fill="none" stroke="#3e4650" stroke-width="5" opacity="0.7"/>
+    <path d="M200 120 L228 40 M170 200 L150 292 M230 170 L296 160 M120 150 L26 148" fill="none" stroke="#3e4650" stroke-width="4" opacity="0.5"/>
+    <path d="M240 210 L210 236 L222 256 L200 272" fill="none" stroke="#2a2f36" stroke-width="6"/>
+    <path d="M70 190 L96 204 L90 226" fill="none" stroke="#2a2f36" stroke-width="5"/>
+    <!-- barnacles -->
+    <g fill="#ece4cf" stroke="#2a2f36" stroke-width="3">
+      <circle cx="232" cy="96" r="11"/><circle cx="252" cy="118" r="8"/><circle cx="226" cy="122" r="7"/><circle cx="250" cy="90" r="6"/>
+    </g>
+    <g fill="#2a2f36">
+      <circle cx="232" cy="96" r="3.5"/><circle cx="252" cy="118" r="2.5"/><circle cx="226" cy="122" r="2"/>
+    </g>
+  </g>
+</svg>
