@@ -1058,12 +1058,41 @@
       overlay shows, animation runs, screenshots frozen at the start
       and middle of the cycle show the phone upright and then sideways.
       Still hidden on desktop.
+- [x] Confirmed working on a real phone.
+
+## Done (v40)
+- [x] Three fish kinds (`FISH_KINDS`): minnow (50% of spawns, small,
+      fast darting wobble loop, 11px catch radius, worth 1), bass (40%,
+      the original fish, worth 2), catfish (10%, big, slow wide
+      figure-eight, 24px catch radius, worth 5). All look like the same
+      dark shadow while swimming; kind shows through size and movement,
+      then its own color once caught. A "+N" popup floats up from the
+      boat on delivery. Sharks still swim and look exactly like a bass.
+- [x] Kind is stored on the shared `/fish` record (`kind` field, picked
+      by weighted random in `pushSwimmer()`), so all players agree;
+      missing/unknown kind = bass, so pre-existing fish keep working.
+      `updateFish()` now uses `fishPathOffset()` per path shape and
+      faces each fish along its direction of travel by sampling the
+      path slightly ahead. `database.rules.json` accepts the new
+      optional `kind` field.
+- [x] Verified locally (test fish injected straight into the scene, since
+      the live rules didn't accept `kind` yet): each path stays within
+      its declared reach (minnow 24.3/25, bass 30/30, catfish 70/70),
+      speeds as designed (minnow 25-66 px/s, bass a steady 31.4 like
+      before, catfish 15-31), 20k weighted picks came out 49.8/40.4/9.7%;
+      each kind catches at catch radius - 1 and not at + 1, tints its own
+      color, and adds 1/2/5 on delivery with a matching "+N" popup that
+      fades out in ~1s; a legacy record with no kind behaves as bass
+      (+2); a shark still swaps to its red texture, adds 0, and deals
+      20 damage. No console errors.
+- [ ] Rules publish + live check: the updated `database.rules.json` must
+      be published before this code goes live, or every new fish push
+      (which now includes `kind`) is rejected.
+- Economy note: the average catch is now worth ~1.8 instead of 1, so
+      upgrades come roughly twice as fast. Raise upgrade costs if that
+      feels too generous.
 
 ## Next up (pick based on what you want most)
-- [ ] Different kinds of fish, each with its own swim pattern and speed
-      (e.g. faster/skittish vs. slower/lazy, or a non-circular pattern)
-      instead of every fish/shark sharing one orbit behavior — requested
-      after v30's fish speed/density fix
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the
       camera scrolls under a fixed HUD, and the new tiled-water +

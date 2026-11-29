@@ -42,6 +42,7 @@
         "dir": { ".validate": "newData.val() === 1 || newData.val() === -1" },
         "spawnTime": { ".validate": "newData.isNumber() && newData.val() >= now - 300000 && newData.val() <= now + 300000" },
         "isShark": { ".validate": "newData.isBoolean()" },
+        "kind": { ".validate": "newData.val() === 'minnow' || newData.val() === 'bass' || newData.val() === 'catfish'" },
         "$other": { ".validate": false }
       }
     }

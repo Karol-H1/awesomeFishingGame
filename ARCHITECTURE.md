@@ -165,12 +165,23 @@ identical result independently, not the result itself:
   whoever pushed it. This guarantees one code path, so there's no
   separate "my own fish" vs. "everyone else's fish" logic to keep in
   sync with itself.
-- `updateFish()` computes each swimming fish's position every frame as
-  `orbitAngle0 + dir * FISH_ANGULAR_SPEED * (elapsed since spawnTime)`,
+- `updateFish()` computes each swimming fish's path angle every frame as
+  `orbitAngle0 + dir * kindDef.speed * (elapsed since spawnTime)`,
   measured via `serverNow()` — the same wall-clock-deterministic formula
   `updateDriftwood()` already used — not an accumulated `angle += ...`
   step, which would let two clients' fish drift apart under different
-  frame rates.
+  frame rates. `fishPathOffset(kindDef, angle)` turns that angle into an
+  offset from the spawn center for the kind's path shape (`circle`,
+  `wobble`, `figure8`), and the fish's facing is the direction to the
+  same function sampled `FISH_HEADING_STEP` further along, so new path
+  shapes get correct facing for free.
+- **Kinds** (`FISH_KINDS`): `pushSwimmer()` picks one via
+  `pickFishKind()` (weighted by `weight`) and writes it as `kind` on the
+  record; sharks get no `kind` and always use `SHARK_CAUGHT_KIND`
+  (bass). `addFish()` resolves an unknown or missing `kind` to bass too,
+  so records from before kinds existed still work. Everything
+  per-kind (scale, catch radius, caught tint, delivery value, spawn
+  margin via `reach`) is read from `fish.kindDef`.
 - `catchFish()` claims a fish by deleting its `/fish/{id}` record.
   `removeFish()` (the `child_removed` handler) has to special-case one
   thing: when *you* catch a fish, this fires for your own delete almost
@@ -257,7 +268,8 @@ the sprite toward those targets every frame instead:
   noted here): world size 4200x2800 (`WORLD_WIDTH/HEIGHT`) bounds fish
   `cx/cy`; `MAX_HEALTH` = 100 bounds `health`; `PLAYER_HIT_FISH_STEAL_MAX`
   = 2 bounds `fishStolen`; the nickname input's `maxlength` of 16 bounds
-  `nickname`. Changing any of these, or adding a field to a synced
+  `nickname`; the `FISH_KINDS` names (`minnow`, `bass`, `catfish`) are
+  the only accepted fish `kind` values. Changing any of these, or adding a field to a synced
   record, means updating `database.rules.json` and re-publishing it,
   or writes will start failing silently.
 - `.info/serverTimeOffset` is a special path that rules don't apply to,

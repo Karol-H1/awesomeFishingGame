@@ -341,16 +341,42 @@ const LAKE_H = WATER_BOTTOM - WATER_TOP;
 const FISH_MAX = 200; // up from 120 (which itself was up from 30 — see git history/TODO.md for that area-density fix);
 // bumped further per direct request for noticeably more fish, well past the ~12.25x-area-matching baseline.
 const FISH_SPAWN_INTERVAL_MS = 2500; // how often we try to top the pool back up to FISH_MAX
-const FISH_CIRCLE_RADIUS = 30; // fixed world-space px, NOT derived from LAKE_W — a fish's own swim circle is a fixed
-// per-entity trait (like WORLD_OBJECT_SCALE), not something that should balloon with the overall lake size. The old
-// `LAKE_W / 32` grew ~3.5x along with the bigger world and made circles look far too large.
-const FISH_ANGULAR_SPEED = Math.PI / 3; // radians/sec around their own circle — full loop in 6s, slowed from 4s
-const FISH_CATCH_RADIUS = 16; // hook-to-fish distance that counts as a catch
-const FISH_TEX_W = 20; // baked texture size, left unscaled — see addFish()'s setScale(WORLD_OBJECT_SCALE)
+const FISH_TEX_W = 20; // baked texture size at scale 1 — each kind scales it, see FISH_KINDS
 const FISH_TEX_H = 10;
 const FISH_SUBMERGED_TINT = 0x27425c;
 const FISH_SUBMERGED_ALPHA = 0.55; // dark, translucent — reads as a shadow under the surface
-const FISH_CAUGHT_TINT = 0xe8a33d;
+
+// Fish kinds. While swimming, every kind is the same dark shadow, so
+// you tell them apart by size and how they move; the real color only
+// shows once caught. `size` and `speed` are fixed world-space values,
+// NOT derived from LAKE_W — a fish's swim pattern is a per-entity
+// trait that shouldn't balloon with the overall lake size.
+// - path: the swim shape, see fishPathOffset().
+// - size: circle radius (circle/wobble) or half-width (figure8), px.
+// - speed: radians/sec along the path, so a full loop takes 2π/speed sec.
+// - reach: farthest the path ever gets from its center, px — keeps
+//   spawn centers far enough from the shore (see pushSwimmer()).
+// - weight: relative spawn chance. value: fish count added on delivery.
+// Sharks reuse bass movement/size/catch radius, so a bass-sized shadow
+// might be a shark — that uncertainty is the whole risk of a shark.
+// Records written before kinds existed have no `kind` and are bass.
+// Kind names are mirrored in database.rules.json — adding a kind means
+// updating the rules too, or its fish will be rejected.
+const FISH_KINDS = {
+  // Small, quick, and twitchy: a tight loop whose radius pulses in and
+  // out 4 times per lap, so it darts rather than gliding. Common, small
+  // target (smaller catch radius), cheap.
+  minnow: { path: 'wobble', size: 18, reach: 25, speed: (Math.PI * 2) / 3, scale: 0.65, catchRadius: 11, weight: 50, value: 1, caughtTint: 0xd6e2ea },
+  // The original fish: a 30px circle, full loop in 6s.
+  bass: { path: 'circle', size: 30, reach: 30, speed: Math.PI / 3, scale: 1, catchRadius: 16, weight: 40, value: 2, caughtTint: 0x8bbf4a },
+  // Big and lazy: a wide, slow figure-eight (full loop in 20s). Rare,
+  // easy to hook (big catch radius), worth the most.
+  catfish: { path: 'figure8', size: 70, reach: 70, speed: Math.PI / 10, scale: 1.6, catchRadius: 24, weight: 10, value: 5, caughtTint: 0xb08a63 }
+};
+const SHARK_CAUGHT_KIND = 'bass'; // movement/size/catch radius sharks borrow while swimming
+const MINNOW_WOBBLE = 0.35; // how far a minnow's radius pulses in/out, as a fraction of its size (reach = 18 * 1.35 ≈ 25)
+const FISH_HEADING_STEP = 0.05; // radians ahead along the path to sample for a fish's facing direction
+const FISH_VALUE_TEXT_MS = 900; // how long the "+N" popup floats above the boat after a delivery
 
 // Sharks — swim identically to regular fish (same texture, same orbit
 // behavior, so they're indistinguishable while submerged) but catching
@@ -1291,14 +1317,17 @@ class MainScene extends Phaser.Scene {
   addFish(id, data) {
     if (this.fishSprites[id]) return;
     const swimmer = this.add.image(data.cx, data.cy, 'fishTexture');
-    swimmer.setScale(WORLD_OBJECT_SCALE);
+    swimmer.isShark = data.isShark;
+    // Unknown/missing kind (an older record, or a shark) swims as a bass.
+    swimmer.kind = !data.isShark && FISH_KINDS[data.kind] ? data.kind : SHARK_CAUGHT_KIND;
+    swimmer.kindDef = FISH_KINDS[swimmer.kind];
+    swimmer.setScale(WORLD_OBJECT_SCALE * swimmer.kindDef.scale);
     swimmer.fishId = id;
     swimmer.orbitCenterX = data.cx;
     swimmer.orbitCenterY = data.cy;
     swimmer.orbitAngle0 = data.angle0;
     swimmer.orbitDir = data.dir;
     swimmer.spawnTime = data.spawnTime;
-    swimmer.isShark = data.isShark;
     swimmer.fishState = 'swimming';
     swimmer.setTint(FISH_SUBMERGED_TINT);
     swimmer.setAlpha(FISH_SUBMERGED_ALPHA);
@@ -1800,14 +1829,31 @@ class MainScene extends Phaser.Scene {
     const now = serverNow();
     for (const fish of this.fish) {
       if (fish.fishState !== 'swimming') continue; // caught fish ride the hook instead, see updateHook()
+      const def = fish.kindDef;
       const elapsed = (now - fish.spawnTime) / 1000;
-      fish.orbitAngle = fish.orbitAngle0 + fish.orbitDir * FISH_ANGULAR_SPEED * elapsed;
-      fish.x = fish.orbitCenterX + Math.cos(fish.orbitAngle) * FISH_CIRCLE_RADIUS;
-      fish.y = fish.orbitCenterY + Math.sin(fish.orbitAngle) * FISH_CIRCLE_RADIUS;
-      // Tangent direction of travel around the circle, so the fish
-      // faces the way it's swimming rather than the way it's facing outward.
-      fish.rotation = fish.orbitAngle + fish.orbitDir * (Math.PI / 2);
+      const angle = fish.orbitAngle0 + fish.orbitDir * def.speed * elapsed;
+      const pos = this.fishPathOffset(def, angle);
+      fish.x = fish.orbitCenterX + pos.x;
+      fish.y = fish.orbitCenterY + pos.y;
+      // Face the direction of travel: sample the path a tiny step
+      // further along. Works for every path shape without needing each
+      // one's derivative written out by hand.
+      const ahead = this.fishPathOffset(def, angle + fish.orbitDir * FISH_HEADING_STEP);
+      fish.rotation = Math.atan2(ahead.y - pos.y, ahead.x - pos.x);
     }
+  }
+
+  // Offset from a fish's spawn center at a given path angle, by kind.
+  // A pure function of the angle, so every client computes the same
+  // position for the same fish at the same moment (see updateFish()).
+  fishPathOffset(def, angle) {
+    if (def.path === 'figure8') {
+      // Lemniscate-style figure-eight: one lap across, two bobs up/down.
+      return { x: Math.sin(angle) * def.size, y: Math.sin(angle * 2) * def.size / 2 };
+    }
+    // 'wobble' pulses the radius in and out 4 times per lap; 'circle' doesn't.
+    const r = def.path === 'wobble' ? def.size * (1 + MINNOW_WOBBLE * Math.sin(angle * 4)) : def.size;
+    return { x: Math.cos(angle) * r, y: Math.sin(angle) * r };
   }
 
   updateHook(delta) {
@@ -1823,7 +1869,8 @@ class MainScene extends Phaser.Scene {
         if (fish.fishState !== 'swimming') continue;
         const fdx = fish.x - this.hook.x;
         const fdy = fish.y - this.hook.y;
-        if (fdx * fdx + fdy * fdy <= FISH_CATCH_RADIUS * FISH_CATCH_RADIUS) {
+        const catchRadius = fish.kindDef.catchRadius;
+        if (fdx * fdx + fdy * fdy <= catchRadius * catchRadius) {
           this.catchFish(fish);
           break;
         }
@@ -1903,9 +1950,10 @@ class MainScene extends Phaser.Scene {
       // than a tint, since sharkTexture is already drawn in color.
       fish.clearTint();
       fish.setTexture('sharkTexture');
+      fish.setScale(WORLD_OBJECT_SCALE); // sharkTexture is already drawn at full shark size
       fish.setAlpha(1);
     } else {
-      fish.setTint(FISH_CAUGHT_TINT);
+      fish.setTint(fish.kindDef.caughtTint);
       fish.setAlpha(1);
     }
     this.hookedFish = fish;
@@ -1914,7 +1962,7 @@ class MainScene extends Phaser.Scene {
     // Claim it — removes it from the shared pool for every player, not
     // just locally. Optimistic/non-transactional, same risk tolerance as
     // the hit/steal system elsewhere in this file: a genuinely
-    // simultaneous catch by two players (both hooks in FISH_CATCH_RADIUS
+    // simultaneous catch by two players (both hooks within catch radius
     // of the same fish on the same frame) could in theory let both
     // register locally before either remove() propagates. Rare and
     // low-stakes, not worth a transactional write.
@@ -1940,11 +1988,35 @@ class MainScene extends Phaser.Scene {
   }
 
   deliverFish() {
+    const value = this.hookedFish.kindDef.value;
     this.hookedFish.destroy();
     this.fish = this.fish.filter((f) => f !== this.hookedFish);
     this.hookedFish = null;
-    this.fishCount++;
+    this.fishCount += value;
     this.fishHudText.setText('Fish: ' + this.fishCount);
+    this.showFishValuePopup(value);
+  }
+
+  // A "+N" that floats up from the boat and fades, so it's clear how
+  // much each catch was worth now that kinds differ in value.
+  showFishValuePopup(value) {
+    const text = this.add.text(this.boat.x, this.boat.y + OUCH_TEXT_OFFSET_Y, '+' + value, {
+      fontFamily: 'sans-serif',
+      fontSize: '16px',
+      fontStyle: 'bold',
+      color: '#ffe082',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setOrigin(0.5).setDepth(DEPTH_BOAT + 1);
+    this.uiCamera.ignore(text);
+    this.tweens.add({
+      targets: text,
+      y: text.y - 30,
+      alpha: 0,
+      duration: FISH_VALUE_TEXT_MS,
+      ease: 'Sine.easeOut',
+      onComplete: () => text.destroy()
+    });
   }
 
   deliverShark() {
@@ -1976,15 +2048,32 @@ class MainScene extends Phaser.Scene {
   }
 
   pushSwimmer(isShark) {
-    const margin = FISH_CIRCLE_RADIUS + FISH_TEX_W / 2 + 4;
-    this.fishRef.push({
+    const kind = isShark ? SHARK_CAUGHT_KIND : this.pickFishKind();
+    const def = FISH_KINDS[kind];
+    const margin = def.reach + (FISH_TEX_W * def.scale) / 2 + 4;
+    const record = {
       cx: Phaser.Math.Between(WATER_LEFT + margin, WATER_RIGHT - margin),
       cy: Phaser.Math.Between(WATER_TOP + margin, WATER_BOTTOM - margin),
       angle0: Phaser.Math.FloatBetween(0, Math.PI * 2),
       dir: Phaser.Math.Between(0, 1) === 0 ? 1 : -1,
       spawnTime: serverNow(),
       isShark
-    });
+    };
+    // Sharks carry no kind: they always swim as SHARK_CAUGHT_KIND.
+    if (!isShark) record.kind = kind;
+    this.fishRef.push(record);
+  }
+
+  // Weighted random pick from FISH_KINDS' `weight`s.
+  pickFishKind() {
+    const kinds = Object.keys(FISH_KINDS);
+    const total = kinds.reduce((sum, k) => sum + FISH_KINDS[k].weight, 0);
+    let roll = Math.random() * total;
+    for (const k of kinds) {
+      roll -= FISH_KINDS[k].weight;
+      if (roll < 0) return k;
+    }
+    return kinds[kinds.length - 1];
   }
 
   createUpgradeButtons() {

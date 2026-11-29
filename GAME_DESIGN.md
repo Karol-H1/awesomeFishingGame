@@ -215,31 +215,44 @@ the boat contained.
   not "400 total" — you should still never go more than ~10 seconds
   without a fish somewhere nearby on your own, but that's now shared
   ground, not a guarantee independent of what other players are doing.
-- Each fish is anchored to a fixed spawn point and continuously
-  circles it, at a small **fixed** radius (independent of the lake's
-  size — a fish's own swim circle doesn't get bigger just because the
-  lake did) and a modest angular speed, for a slow, lazy swim rather
-  than a fast orbit.
+- **Three kinds**, each anchored to a fixed spawn point and swimming a
+  repeating pattern around it (sizes and speeds are **fixed** world
+  values, independent of the lake's size):
+
+  | Kind | Spawn share | Size | Swim pattern | Catch radius | Worth |
+  |---|---|---|---|---|---|
+  | Minnow | 50% | small (0.65x) | tight, fast, wobbly loop that darts in and out (3s per lap, 25-66 px/s) | 11px (hard) | 1 |
+  | Bass | 40% | normal (1x) | the original 30px circle (6s per lap, 31 px/s) | 16px | 2 |
+  | Catfish | 10% | big (1.6x) | wide, lazy figure-eight (20s per lap, 15-31 px/s) | 24px (easy) | 5 |
+
+  The kind is picked randomly at spawn and stored on the shared fish
+  record, so every player sees the same kind. Fish created before
+  kinds existed count as bass.
 - Fish are drawn as dark, translucent silhouettes so they read as
-  shapes moving under the water's surface, not surface objects.
+  shapes moving under the water's surface, not surface objects. Every
+  kind is the same dark shadow while swimming, so you read the kind
+  from its size and how it moves.
 - Rendered below the boat, so a fish swimming under the boat is
   partially hidden by it rather than drawing on top.
 - Catching: while the hook is travelling out toward a click, if it
-  passes within a small radius of a swimming fish, that fish is
-  caught — it stops circling, turns fully opaque and warm-colored
-  ("comes above water"), and the hook immediately turns around,
-  carrying the fish back to the boat. Only one fish can be hooked per
-  cast.
+  passes within that kind's catch radius of a swimming fish, that fish
+  is caught — it stops swimming, turns fully opaque in its kind's own
+  color ("comes above water": silver minnow, green bass, brown
+  catfish), and the hook immediately turns around, carrying the fish
+  back to the boat. Only one fish can be hooked per cast.
 - Once delivered to the boat, the fish is removed and the player's
-  fish count (see HUD below) goes up by one. A repeating timer spawns
+  fish count (see HUD below) goes up by that kind's worth, with a
+  "+N" popup floating up from the boat. A repeating timer spawns
   a replacement fish (respecting the fish cap) so the lake's
   population recovers over time.
 
 ## Sharks
 - A trap disguised as a fish: while swimming, a shark is visually and
-  behaviorally identical to a regular fish (same silhouette, same
-  circling motion) — there's no way to tell them apart until one is
-  caught. Shares the same shared pool as regular fish (see Fish above).
+  behaviorally identical to a bass (same size silhouette, same
+  circling motion) — there's no way to tell a shark from a bass until
+  one is caught. Minnows and catfish are always safe, since sharks
+  never look like them. Shares the same shared pool as regular fish
+  (see Fish above).
 - Up to 5 sharks can be out at once (up from 2, same reasoning as the
   fish cap), independent of the fish cap, and — like the fish cap — a
   global total now, not per-player. A timer tries to spawn one every
