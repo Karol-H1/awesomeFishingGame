@@ -1029,6 +1029,23 @@
       validated ranges. The rules stop vandalism (wiping or rewriting
       other players' data, dumping junk into the database), not cheating.
 
+## Done (v38)
+- [x] Random spawn point instead of every player starting on the same
+      bottom-left coordinate. New `pickSpawnPoint()` rejection-samples
+      a point in the water at least `SPAWN_SHORE_MARGIN` (90px) from
+      the shore and `SPAWN_CLEARANCE` (40px) clear of the boat's hull
+      to every rock and every driftwood lane, falling back to the old
+      fixed spot after `SPAWN_MAX_ATTEMPTS` (50). Re-rolled on every
+      restart since it runs in `create()`. Other players' boats aren't
+      avoided (not loaded yet when it runs).
+- [x] Verified: 2000 sampled picks never violated any clearance (closest
+      rock 88.2px vs. 87 required, closest lane exactly the 75 required,
+      closest shore exactly 90), spread across the whole lake, and never
+      hit the fallback. In the real game, a start plus three restarts
+      gave four different spawn points, each at full health (no instant
+      collision), with the camera already centered on the boat and the
+      position synced to Firebase.
+
 ## Next up (pick based on what you want most)
 - [ ] Different kinds of fish, each with its own swim pattern and speed
       (e.g. faster/skittish vs. slower/lazy, or a non-circular pattern)
@@ -1044,9 +1061,6 @@
 - [ ] Optical camera zoom was deliberately left out this round (world
       got bigger instead) — revisit if the game still doesn't feel
       "zoomed in" enough once you've tried it
-- [ ] A small randomized spawn offset — every player currently spawns
-      at the exact same world coordinate, harmless but means multiple
-      players start stacked exactly on top of each other
 - [ ] Get real-phone confirmation that v18's scale fix, v19's restart
       button, v20's cross-device sync + visible hooks, v21's Controls
       panel, v22's bigger touch targets + unstuck Controls button, and

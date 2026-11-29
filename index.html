@@ -198,8 +198,8 @@ const ROCK_RADIUS = 20;
 // without any network traffic at all (they never move, so there's
 // nothing to keep in sync at runtime). More entries than the original
 // screen-sized lake had, roughly matching the bigger world's area, and
-// chosen to spread out while staying clear of the boat's spawn corner
-// (bottom-left, see the spawnOffset boat placement below).
+// chosen to spread out. The boat's random spawn point steers clear of
+// all of them (see pickSpawnPoint()).
 const ROCK_POSITIONS = [
   { nx: 0.50, ny: 0.50 },
   { nx: 0.20, ny: 0.18 },
@@ -241,6 +241,11 @@ const DRIFTWOOD_CONFIGS = [
 ];
 const DRIFTWOOD_LEN = 46;   // baked texture size, unscaled — see setScale(WORLD_OBJECT_SCALE) at creation
 const DRIFTWOOD_WIDTH = 16;
+
+// Boat spawn — a random point in the water, see pickSpawnPoint().
+const SPAWN_SHORE_MARGIN = 90; // distance from the shore, same as the old fixed spawn's offset
+const SPAWN_CLEARANCE = 40;    // extra gap kept between the boat's hull and a rock or driftwood lane
+const SPAWN_MAX_ATTEMPTS = 50;
 
 // Hook
 const HOOK_SPEED = 300;      // starting px/sec, both casting out and returning — "increase hook speed" is an upgrade
@@ -792,12 +797,11 @@ class MainScene extends Phaser.Scene {
     this.add.tileSprite(0, 0, WORLD_WIDTH, WORLD_HEIGHT, 'waterTileTexture').setOrigin(0, 0);
     this.createBorderGraphics();
 
-    // Spawn away from dead-center, since a rock sits there — see
-    // ROCK_POSITIONS. World-space now, so this is the same actual
-    // distance into the water for every player, not just the same
-    // relative distance on their own screen.
-    const spawnOffset = 90;
-    this.boat = this.matter.add.sprite(BORDER + spawnOffset, WORLD_HEIGHT - BORDER - spawnOffset, 'canoeTexture');
+    // Random spawn point (see pickSpawnPoint()), re-rolled on every
+    // restart too since create() runs again, so players joining at the
+    // same time no longer all appear stacked on one spot.
+    const spawn = this.pickSpawnPoint();
+    this.boat = this.matter.add.sprite(spawn.x, spawn.y, 'canoeTexture');
     this.boat.setScale(WORLD_OBJECT_SCALE);
     this.boat.health = MAX_HEALTH;
     this.boat.lastHitTime = 0;
@@ -1129,6 +1133,32 @@ class MainScene extends Phaser.Scene {
       nx: (x - WATER_LEFT) / LAKE_W,
       ny: (y - WATER_TOP) / LAKE_H
     };
+  }
+
+  // A random point in the water that isn't touching the shore, a rock,
+  // or a driftwood lane (a log could sweep through any point on its
+  // lane, so the whole lane is avoided, not just where the log is right
+  // now). Rejection sampling: the excluded areas are a small slice of
+  // the lake, so a valid point turns up within a few tries; the
+  // attempt cap and fallback (the old fixed bottom-left spawn) only
+  // guard against a future layout crowded enough to make that fail.
+  // Other players' boats aren't checked — they haven't loaded yet when
+  // this runs (setupMultiplayer() comes later in create()), and the
+  // lake is big enough that two random picks almost never land close.
+  pickSpawnPoint() {
+    const rockClearance = ROCK_RADIUS + HITBOX_W / 2 + SPAWN_CLEARANCE;
+    const laneClearance = DRIFTWOOD_WIDTH / 2 + HITBOX_W / 2 + SPAWN_CLEARANCE;
+    const rocks = ROCK_POSITIONS.map(({ nx, ny }) => this.fromLakeFraction(nx, ny));
+    for (let attempt = 0; attempt < SPAWN_MAX_ATTEMPTS; attempt++) {
+      const x = Phaser.Math.Between(WATER_LEFT + SPAWN_SHORE_MARGIN, WATER_RIGHT - SPAWN_SHORE_MARGIN);
+      const y = Phaser.Math.Between(WATER_TOP + SPAWN_SHORE_MARGIN, WATER_BOTTOM - SPAWN_SHORE_MARGIN);
+      const nearRock = rocks.some((r) => Phaser.Math.Distance.Between(x, y, r.x, r.y) < rockClearance);
+      const nearLane = DRIFTWOOD_CONFIGS.some((d) => (d.axis === 'x'
+        ? Math.abs(y - (WATER_TOP + d.cross * LAKE_H))
+        : Math.abs(x - (WATER_LEFT + d.cross * LAKE_W))) < laneClearance);
+      if (!nearRock && !nearLane) return { x, y };
+    }
+    return { x: WATER_LEFT + SPAWN_SHORE_MARGIN, y: WATER_BOTTOM - SPAWN_SHORE_MARGIN };
   }
 
   // Inverse of toLakeFraction, into world pixel space (the same for

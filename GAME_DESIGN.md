@@ -127,9 +127,12 @@ the boat contained.
   size). Colliding with one costs the boat 5% health, with a brief
   cooldown per hit (shared across every hazard, rocks and driftwood
   alike) so leaning on one doesn't drain health every single frame.
-- The boat spawns off-center (bottom-left area of the world) rather
-  than on top of any rock — `ROCK_POSITIONS` was chosen to leave that
-  corner clear.
+- The boat spawns at a random point in the water, re-rolled on every
+  restart, so players joining together don't start stacked on one
+  spot. The point keeps clear of the shore, every rock, and every
+  driftwood lane (the whole lane, since a log will pass through any
+  point on it), so nobody spawns into an instant hit. Other players'
+  boats aren't avoided; the lake is big enough that it rarely matters.
 - **4 driftwood** pieces (up from 2, same reasoning as the rocks) drift
   in a straight line across the world and wrap to the entering edge
   once they cross the opposite one (so "reaching the edge and
@@ -566,10 +569,6 @@ the boat contained.
   viewport, not from magnifying anything).
 - Fish/rocks/driftwood on the minimap (currently just the world
   boundary and player dots, by design — see Camera and minimap).
-- Every player currently spawns at the exact same world coordinate
-  (see Hazards' spawn note) — harmless since they scatter as soon as
-  anyone moves, but a small randomized spawn offset would avoid
-  multiple players starting stacked exactly on top of each other.
 - Proper lake-shaped collision (currently a rectangle inset from the
   world edges, not a natural lake silhouette).
 - Score, objectives, or a proper win condition.
