@@ -1085,9 +1085,12 @@
       fades out in ~1s; a legacy record with no kind behaves as bass
       (+2); a shark still swaps to its red texture, adds 0, and deals
       20 damage. No console errors.
-- [ ] Rules publish + live check: the updated `database.rules.json` must
-      be published before this code goes live, or every new fish push
-      (which now includes `kind`) is rejected.
+- [x] Rules published, then code pushed. Live check as a signed-in
+      client: fish records with `kind` minnow/catfish accepted, a bogus
+      `kind` ("whale") rejected with PERMISSION_DENIED, and a record
+      with no `kind` still accepted (test records removed afterwards).
+      At push time the lake held 195 pre-kind fish (all bass) and 1
+      shark; new kinds fill in as those get caught and replaced.
 - Economy note: the average catch is now worth ~1.8 instead of 1, so
       upgrades come roughly twice as fast. Raise upgrade costs if that
       feels too generous.
