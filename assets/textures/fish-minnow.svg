@@ -1,0 +1,24 @@
+<!-- Minnow, top-down, facing right. Drawn at 8x (104x56) of the game's 13x7.
+     Slim silhouette (swimming fish are shown as a dark shadow), true colors once caught:
+     silver with neon-cyan stripes and a red tail, like a tetra. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="56" viewBox="0 0 104 56">
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- forked red tail -->
+    <path d="M26 28 L4 12 L12 28 L4 44 Z" fill="#ff3d5a" stroke="#10202e" stroke-width="3"/>
+    <!-- side fins, swept back -->
+    <path d="M70 18 Q60 6 50 8 Q58 16 64 22 Z" fill="#9fc4d8" stroke="#10202e" stroke-width="2.5"/>
+    <path d="M70 38 Q60 50 50 48 Q58 40 64 34 Z" fill="#9fc4d8" stroke="#10202e" stroke-width="2.5"/>
+    <!-- body -->
+    <path d="M22 28 Q34 15 66 15 Q96 16 100 28 Q96 40 66 41 Q34 41 22 28 Z" fill="#d6e8f2" stroke="#10202e" stroke-width="3"/>
+    <!-- darker back -->
+    <path d="M30 28 Q44 22 70 22 Q88 23 92 28 Q88 33 70 34 Q44 34 30 28 Z" fill="#5c7d93"/>
+    <!-- neon stripes -->
+    <path d="M36 20 Q60 16 84 20" fill="none" stroke="#36f1ff" stroke-width="3"/>
+    <path d="M36 36 Q60 40 84 36" fill="none" stroke="#36f1ff" stroke-width="3"/>
+    <!-- big eyes -->
+    <circle cx="84" cy="19" r="5" fill="#10202e"/>
+    <circle cx="84" cy="37" r="5" fill="#10202e"/>
+    <circle cx="86" cy="17.5" r="1.8" fill="#ffffff"/>
+    <circle cx="86" cy="35.5" r="1.8" fill="#ffffff"/>
+  </g>
+</svg>

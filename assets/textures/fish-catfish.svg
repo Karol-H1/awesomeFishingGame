@@ -1,0 +1,41 @@
+<!-- Catfish ("Old Whiskers"), top-down, facing right. Drawn at 8x (256x128) of the game's 32x16.
+     Silhouette: wide flat head and four long whiskers, unlike anything else in the lake.
+     True colors once caught: mottled mud-brown, gold edges, and three rusty hooks in its lip
+     from all the anglers who lost him. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128" viewBox="0 0 256 128">
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- long whiskers sweeping back past the head, short ones forward -->
+    <path d="M230 50 Q214 6 132 6" fill="none" stroke="#241a12" stroke-width="10"/>
+    <path d="M230 78 Q214 122 132 122" fill="none" stroke="#241a12" stroke-width="10"/>
+    <path d="M240 56 Q254 38 250 16" fill="none" stroke="#241a12" stroke-width="8"/>
+    <path d="M240 72 Q254 90 250 112" fill="none" stroke="#241a12" stroke-width="8"/>
+    <!-- rounded tail -->
+    <path d="M52 64 Q20 34 6 46 Q14 64 6 82 Q20 94 52 64 Z" fill="#5a4a3c" stroke="#241a12" stroke-width="4"/>
+    <!-- side fins -->
+    <path d="M186 36 Q170 16 150 18 Q164 32 176 42 Z" fill="#7a6650" stroke="#241a12" stroke-width="4"/>
+    <path d="M186 92 Q170 112 150 110 Q164 96 176 86 Z" fill="#7a6650" stroke="#241a12" stroke-width="4"/>
+    <!-- body tapering from a wide flat head -->
+    <path d="M44 64 Q70 46 130 38 Q190 30 230 40 Q246 52 246 64 Q246 76 230 88 Q190 98 130 90 Q70 82 44 64 Z" fill="#6b5a4a" stroke="#241a12" stroke-width="4"/>
+    <!-- gold edge along the sides -->
+    <path d="M70 56 Q130 40 226 44" fill="none" stroke="#d9b45a" stroke-width="4"/>
+    <path d="M70 72 Q130 88 226 84" fill="none" stroke="#d9b45a" stroke-width="4"/>
+    <!-- mottled spots -->
+    <g fill="#3f3328">
+      <circle cx="92" cy="62" r="6"/><circle cx="118" cy="54" r="5"/><circle cx="122" cy="72" r="7"/>
+      <circle cx="150" cy="60" r="6"/><circle cx="170" cy="70" r="5"/><circle cx="190" cy="56" r="6"/><circle cx="72" cy="66" r="4"/>
+    </g>
+    <!-- wide mouth -->
+    <path d="M238 52 Q250 64 238 76" fill="none" stroke="#241a12" stroke-width="5"/>
+    <!-- tiny eyes set wide on the flat head -->
+    <circle cx="214" cy="48" r="4" fill="#f2e6a0" stroke="#241a12" stroke-width="2"/>
+    <circle cx="214" cy="80" r="4" fill="#f2e6a0" stroke="#241a12" stroke-width="2"/>
+    <!-- three rusty hooks stuck in the lip, with snapped line -->
+    <g fill="none" stroke-width="3">
+      <path d="M244 58 Q252 58 250 52 Q248 48 244 50" stroke="#b5562a"/>
+      <path d="M250 52 L254 44" stroke="#e8e0c8" stroke-width="1.5"/>
+      <path d="M244 70 Q252 70 250 76 Q248 80 244 78" stroke="#b5562a"/>
+      <path d="M250 76 L255 86" stroke="#e8e0c8" stroke-width="1.5"/>
+      <path d="M246 64 Q254 64 253 60" stroke="#c97a3a"/>
+    </g>
+  </g>
+</svg>

@@ -1258,6 +1258,22 @@
 - [ ] Confirm on a real phone that it's sharp and that touch controls
       still feel right (the browser pane can only simulate DPR).
 
+## Done (v50)
+- [x] Fish art (SVG, in `assets/textures/`): minnow (silver tetra,
+      neon stripes, red tail), bass (grumpy olive largemouth, spiky
+      ridge, angry brows), catfish "Old Whiskers" (wide head, four long
+      whiskers, rusty hooks in its lip), and the revealed shark (scarred
+      hammerhead with red war paint, glowing eyes, a snapped harpoon).
+      Fixes the "catfish and bass look too similar" note: the catfish's
+      whiskers give it a silhouette nothing else has.
+- [x] Verified: previewed each as true colors and as the swimming shadow
+      (multiplied by FISH_SUBMERGED_TINT at 55% opacity) at game size;
+      thickened and spread the catfish's whiskers after the first
+      preview showed them disappearing in the shadow. In game, all four
+      loaded from files; swimming shadows and caught colors (including
+      the shark reveal) displayed correctly.
+- [ ] Next: water and beaches (requested after the fish).
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the

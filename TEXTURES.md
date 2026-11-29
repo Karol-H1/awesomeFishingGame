@@ -60,10 +60,15 @@ on every tier. Keep new art in that style.
 
 | Key | What | Size | Notes |
 |---|---|---|---|
-| `fishMinnowTexture` | minnow (small, fast) | 13 x 7 | very small: needs a simple, readable shape |
-| `fishBassTexture` | bass | 20 x 10 | **sharks also wear this one while swimming** |
-| `fishCatfishTexture` | catfish (big, slow) | 32 x 16 | needs to read clearly differently from the bass, e.g. whiskers, wide flat head |
-| `sharkTexture` | shark, revealed when caught | 48 x 24 | only shown after it's hooked |
+| `fishMinnowTexture` | minnow (small, fast) | 13 x 7 | **done** — `fish-minnow.svg`: slim silver tetra, neon-cyan stripes, red tail, big eyes |
+| `fishBassTexture` | bass | 20 x 10 | **done** — `fish-bass.svg`: grumpy olive largemouth, dark blotches, spiky dorsal ridge, angry brows. **Sharks also wear this one while swimming** |
+| `fishCatfishTexture` | catfish (big, slow) | 32 x 16 | **done** — `fish-catfish.svg`: "Old Whiskers", wide flat head, four long whiskers (its silhouette), mottled brown, three rusty hooks in its lip |
+| `sharkTexture` | shark, revealed when caught | 48 x 24 | **done** — `shark.svg`: hammerhead, steel blue with red war-paint stripes, glowing red eyes, teeth along the hammer, a snapped harpoon in its back |
+
+Fish SVGs are drawn at 8x (the shark at 4x). Before hooking them up
+they were checked as the in-game swimming shadow (dark tint, 55%
+opacity) at game size, to make sure each kind's silhouette is still
+recognizable: thin minnow, chunky bass, whiskered catfish.
 
 - **While swimming, every fish is drawn as a dark, see-through shadow**:
   the game tints the image dark blue at 55% opacity. So the

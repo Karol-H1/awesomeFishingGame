@@ -1,0 +1,35 @@
+<!-- Shark, top-down, facing right. Drawn at 4x (192x96) of the game's 48x24.
+     Only seen once caught (it swims disguised as a bass). A battle-scarred hammerhead:
+     steel blue, red war-paint stripes, glowing red eyes on the hammer, teeth along the front,
+     and a snapped harpoon still stuck in its back. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="96" viewBox="0 0 192 96">
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- crescent tail -->
+    <path d="M40 48 Q20 30 4 12 Q16 40 12 48 Q16 56 4 84 Q20 66 40 48 Z" fill="#4c5f75" stroke="#141b24" stroke-width="3"/>
+    <!-- big swept-back side fins -->
+    <path d="M126 36 Q110 8 84 4 Q100 22 108 40 Z" fill="#4c5f75" stroke="#141b24" stroke-width="3"/>
+    <path d="M126 60 Q110 88 84 92 Q100 74 108 56 Z" fill="#4c5f75" stroke="#141b24" stroke-width="3"/>
+    <!-- body -->
+    <path d="M34 48 Q60 32 110 30 Q150 30 162 40 L162 56 Q150 66 110 66 Q60 64 34 48 Z" fill="#62788f" stroke="#141b24" stroke-width="3"/>
+    <!-- hammer head -->
+    <path d="M154 36 Q160 14 170 8 Q182 6 184 14 Q180 30 176 48 Q180 66 184 82 Q182 90 170 88 Q160 82 154 60 Z" fill="#62788f" stroke="#141b24" stroke-width="3"/>
+    <!-- teeth along the front edge of the hammer -->
+    <path d="M181 24 L187 27 L181 31 L187 34 L181 38 L187 41 L180 45 L187 48 L180 51 L187 55 L181 58 L187 62 L181 65 L187 69 L181 72" fill="none" stroke="#f4f1e8" stroke-width="2.5"/>
+    <!-- darker back + red war-paint stripes -->
+    <path d="M44 48 Q70 40 112 39 Q146 40 158 48 Q146 56 112 57 Q70 56 44 48 Z" fill="#3c4c60"/>
+    <g stroke="#e8362f" stroke-width="5">
+      <line x1="72" y1="38" x2="66" y2="58"/><line x1="94" y1="35" x2="88" y2="61"/><line x1="116" y1="34" x2="110" y2="62"/><line x1="138" y1="36" x2="132" y2="60"/>
+    </g>
+    <!-- scar -->
+    <path d="M146 33 L156 44" stroke="#c9d6e3" stroke-width="2"/>
+    <!-- snapped harpoon stuck in the back -->
+    <path d="M100 48 L76 26" stroke="#141b24" stroke-width="6"/>
+    <path d="M100 48 L76 26" stroke="#d9b77a" stroke-width="2.5"/>
+    <path d="M76 26 L72 20 M76 26 L68 24" stroke="#d9b77a" stroke-width="2"/>
+    <!-- glowing red eyes at the hammer tips -->
+    <circle cx="172" cy="14" r="6" fill="#ff3b30" opacity="0.45"/>
+    <circle cx="172" cy="82" r="6" fill="#ff3b30" opacity="0.45"/>
+    <circle cx="172" cy="14" r="3" fill="#ff5a3c" stroke="#141b24" stroke-width="1.5"/>
+    <circle cx="172" cy="82" r="3" fill="#ff5a3c" stroke="#141b24" stroke-width="1.5"/>
+  </g>
+</svg>

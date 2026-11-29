@@ -1,0 +1,31 @@
+<!-- Bass, top-down, facing right. Drawn at 8x (160x80) of the game's 20x10.
+     Sharks swim disguised with THIS image, so nothing here should hint at a shark.
+     A grumpy largemouth: olive with dark blotches, spiky dorsal ridge, big mouth, angry brows. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="80" viewBox="0 0 160 80">
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- broad tail fan -->
+    <path d="M38 40 L6 14 Q14 40 6 66 Z" fill="#7d9a3e" stroke="#1d2410" stroke-width="4"/>
+    <path d="M14 26 L30 38 M14 54 L30 42" stroke="#4f6626" stroke-width="3"/>
+    <!-- side fins -->
+    <path d="M104 22 Q90 4 74 6 Q86 18 96 28 Z" fill="#9db75a" stroke="#1d2410" stroke-width="3"/>
+    <path d="M104 58 Q90 76 74 74 Q86 62 96 52 Z" fill="#9db75a" stroke="#1d2410" stroke-width="3"/>
+    <!-- body, blunt big-mouthed head -->
+    <path d="M32 40 Q46 18 92 16 Q140 16 154 32 Q156 40 154 48 Q140 64 92 64 Q46 62 32 40 Z" fill="#8bab48" stroke="#1d2410" stroke-width="4"/>
+    <!-- dark blotches along the flanks -->
+    <g fill="#3e5420">
+      <ellipse cx="60" cy="28" rx="8" ry="4"/><ellipse cx="82" cy="24" rx="9" ry="4"/><ellipse cx="106" cy="24" rx="8" ry="4"/>
+      <ellipse cx="60" cy="52" rx="8" ry="4"/><ellipse cx="82" cy="56" rx="9" ry="4"/><ellipse cx="106" cy="56" rx="8" ry="4"/>
+    </g>
+    <!-- spiky dorsal ridge down the back -->
+    <path d="M44 40 L52 34 L58 40 L66 32 L72 40 L80 31 L86 40 L94 32 L100 40 L108 34 L114 40" fill="none" stroke="#2f3f18" stroke-width="4"/>
+    <!-- big mouth line across the front -->
+    <path d="M146 30 Q156 40 146 50" fill="none" stroke="#1d2410" stroke-width="4"/>
+    <!-- eyes with angry brows -->
+    <circle cx="132" cy="27" r="6" fill="#ffb02e" stroke="#1d2410" stroke-width="2.5"/>
+    <circle cx="132" cy="53" r="6" fill="#ffb02e" stroke="#1d2410" stroke-width="2.5"/>
+    <circle cx="134" cy="27" r="3" fill="#1d2410"/>
+    <circle cx="134" cy="53" r="3" fill="#1d2410"/>
+    <path d="M122 20 L140 24" stroke="#1d2410" stroke-width="4"/>
+    <path d="M122 60 L140 56" stroke="#1d2410" stroke-width="4"/>
+  </g>
+</svg>

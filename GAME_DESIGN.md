@@ -275,10 +275,16 @@ the boat contained.
   partially hidden by it rather than drawing on top.
 - Catching: while the hook is travelling out toward a click, if it
   passes within that kind's catch radius of a swimming fish, that fish
-  is caught — it stops swimming, turns fully opaque in its kind's own
-  color ("comes above water": silver minnow, green bass, brown
-  catfish), and the hook immediately turns around, carrying the fish
-  back to the boat. Only one fish can be hooked per cast.
+  is caught — it stops swimming and shows its true colors ("comes
+  above water"), and the hook immediately turns around, carrying the
+  fish back to the boat. Only one fish can be hooked per cast.
+- Art (SVG): while swimming every kind is a dark shadow, told apart by
+  silhouette: a slim minnow, a chunky bass, and a catfish with a wide
+  head and four long whiskers. Caught, the minnow is a silver tetra
+  with neon-cyan stripes and a red tail; the bass a grumpy olive
+  largemouth with dark blotches, a spiky dorsal ridge and angry brows;
+  the catfish "Old Whiskers", mottled brown with gold edges and three
+  rusty hooks still stuck in its lip from anglers who lost him.
 - Once delivered to the boat, the fish is removed and the player's
   fish count (see HUD below) goes up by that kind's worth, with a
   "+N" popup floating up from the boat. A repeating timer spawns
@@ -296,9 +302,10 @@ the boat contained.
   fish cap), independent of the fish cap, and — like the fish cap — a
   global total now, not per-player. A timer tries to spawn one every
   30 seconds if under that cap.
-- Catching one reveals it: it swaps to a much larger red shark sprite
-  (rather than just turning opaque like a regular fish) and rides the
-  hook back to the boat the same way.
+- Catching one reveals it: it swaps to a much larger shark sprite — a
+  battle-scarred hammerhead, steel blue with red war-paint stripes,
+  glowing red eyes, teeth along the hammer, and a snapped harpoon in
+  its back — and rides the hook back to the boat the same way.
 - Delivery is a punishment, not a reward: when the shark sprite
   reaches the boat, it deals 20 damage plus 5 per Hull upgrade level
   (20, 25, ... 45 at level 5) and stuns the boat (controls locked,
