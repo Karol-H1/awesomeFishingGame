@@ -137,16 +137,18 @@ bundler (e.g. Vite) to serve them.
   GAME_DESIGN.md's Multiplayer section), not elapsed scene time — that's
   what keeps it synced across every player without any network traffic
   for its own position data.
-- We listen for `this.matter.world.on('collisionstart', ...)` and,
-  inside the pair list, check whether the boat and *any* hazard body
-  (every rock's and every driftwood piece's body, collected into one
-  `Set` at creation) are both involved. `collisionstart` fires once
-  when contact begins (not every physics step of overlap, unlike
-  Arcade's `collider` callback), so it's naturally a good fit for "you
-  just hit something" rather than continuous damage.
-- Damage (`hitObstacle()`) still has a cooldown (`HIT_COOLDOWN_MS`) as
-  a safety net, in case the boat jitters against an obstacle and
-  re-triggers `collisionstart` in quick succession — shared across
+- We listen for both `collisionstart` (fires once when contact
+  begins) and `collisionactive` (fires every physics step while it
+  continues) on `this.matter.world`, and inside the pair list check
+  whether the boat and *any* hazard body (every rock's and every
+  driftwood piece's body, collected into one `Set` at creation) are
+  both involved. Listening to `collisionstart` alone meant a log
+  pushing the boat across the lake only ever did damage once, since
+  that's one long contact; with `collisionactive` too, sustained
+  contact keeps hurting.
+- Damage (`hitObstacle()`) is rate-limited by `HIT_COOLDOWN_MS` (1s):
+  sustained contact deals damage once per second rather than every
+  physics step, and a jittery bump can't double-hit. Shared across
   every hazard type via a single `this.boat.lastHitTime` timestamp, so
   bouncing from a rock straight into driftwood can't double-dip.
 

@@ -1109,6 +1109,18 @@
       charged 3 both times; with 6 fish Hook Speed bought once (5) then
       dimmed at its new 7 price; restart reset every price to its start.
 
+## Done (v42)
+- [x] Sustained obstacle contact now keeps dealing damage. Reported on
+      a real phone: a log could push the boat across the whole lake
+      while dealing damage only once, because damage was only triggered
+      by Matter's `collisionstart` (contact begins). Now
+      `collisionactive` (contact continues) triggers it too, and
+      `HIT_COOLDOWN_MS` went from 800 to 1000, so continuous contact
+      with a log or rock costs 5% once per second.
+- [x] Verified: parked the boat in front of a moving log; it was pushed
+      continuously (gap to the log held at ~48px) and health went
+      100, 95, 90, 85, 80, 75 at roughly 1-second intervals over 5s.
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the

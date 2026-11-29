@@ -124,9 +124,11 @@ the boat contained.
 ## Hazards
 - **12 rocks** are scattered across the world (`ROCK_POSITIONS`) — up
   from 5 when the world became ~12x bigger in area (see Screen / world
-  size). Colliding with one costs the boat 5% health, with a brief
-  cooldown per hit (shared across every hazard, rocks and driftwood
-  alike) so leaning on one doesn't drain health every single frame.
+  size). Colliding with one costs the boat 5% health. Staying in
+  contact keeps costing 5% once per second (a 1-second cooldown shared
+  across every hazard, rocks and driftwood alike), so leaning on a
+  rock or getting shoved along by a log keeps hurting, but never
+  faster than once a second.
 - The boat spawns at a random point in the water, re-rolled on every
   restart, so players joining together don't start stacked on one
   spot. The point keeps clear of the shore, every rock, and every

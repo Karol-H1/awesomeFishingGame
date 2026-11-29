@@ -215,9 +215,10 @@ const HITBOX_H = 18;
 // Health bar — drawn fresh each frame (not baked into a texture).
 const MAX_HEALTH = 100;
 const DAMAGE_PERCENT = 5;      // health lost per obstacle (rock or driftwood) collision
-const HIT_COOLDOWN_MS = 800;   // brief invulnerability after a hit, so one
-                                // bump against an obstacle doesn't melt health
-                                // every physics step while still touching it
+const HIT_COOLDOWN_MS = 1000;  // minimum time between obstacle hits — staying
+                                // in contact (e.g. being pushed by a log) deals
+                                // damage again once per this interval, rather
+                                // than every physics step or only once
 const HEALTH_BAR_WIDTH = HITBOX_W; // never exceeds the boat's own length
 const HEALTH_BAR_HEIGHT = 6;
 const HEALTH_BAR_OFFSET_Y = 24; // how far below the boat it floats
@@ -972,21 +973,26 @@ class MainScene extends Phaser.Scene {
     // A rock or driftwood contact deals the same damage (see
     // hitObstacle()), so every hazard body — moving or not — goes in
     // one set rather than special-casing which kind was hit. Matter
-    // fires 'collisionstart' once per new contact (not every frame of
-    // overlap like Arcade's collider), a natural fit for "you just hit
-    // something" rather than continuous damage.
+    // fires 'collisionstart' once when a contact begins and
+    // 'collisionactive' every physics step while it continues; listening
+    // to both means staying in contact keeps hurting — e.g. a log
+    // pushing the boat across the lake deals damage once per
+    // HIT_COOLDOWN_MS for as long as it's pushing, not just once at the
+    // first touch. hitObstacle()'s cooldown is what limits the rate.
     const hazardBodies = new Set([
       ...this.rocks.map((r) => r.body),
       ...this.driftwood.map((d) => d.sprite.body)
     ]);
-    this.matter.world.on('collisionstart', (event) => {
+    const onHazardContact = (event) => {
       for (const pair of event.pairs) {
         const involvesBoat = pair.bodyA === this.boat.body || pair.bodyB === this.boat.body;
         if (!involvesBoat) continue;
         const other = pair.bodyA === this.boat.body ? pair.bodyB : pair.bodyA;
         if (hazardBodies.has(other)) this.hitObstacle();
       }
-    });
+    };
+    this.matter.world.on('collisionstart', onHazardContact);
+    this.matter.world.on('collisionactive', onHazardContact);
 
     this.keys = this.input.keyboard.addKeys({
       up: Phaser.Input.Keyboard.KeyCodes.W,
