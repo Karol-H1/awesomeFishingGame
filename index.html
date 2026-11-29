@@ -368,7 +368,7 @@ function hullWidth(level) { return HITBOX_H * hullScale(level); } // 18, 20.2, 2
 // edge (lane at y fraction 0.30); every lane is at least that far from
 // both gardens (measured).
 const GARDEN_ROCK_RADIUS = 26; // rockTexture (ROCK_RADIUS 20) drawn at 1.3x
-const GARDEN_ROCK_TINT = 0xa9b79f; // a mossy gray-green, so the garden reads as its own area
+const GARDEN_ROCK_TINT = 0xa9b79f; // mossy gray-green for the gardens' minimap dots (the boulders' own color is in gardenRockTexture)
 const GARDEN_GAPS = {
   c: 4, // closed: narrower than any hull
   1: (hullWidth(1) + hullWidth(2)) / 2, // ~21.2
@@ -604,6 +604,50 @@ const PLAYER_HIT_FISH_STEAL_MAX = 2;
 const BOAT_HIT_RADIUS = 26; // hook-to-opponent-boat distance that counts as a hit
 const OUCH_TEXT_DURATION_MS = 900;
 const OUCH_TEXT_OFFSET_Y = -34; // a bit higher than the shark-attack text so the two don't fully overlap
+
+// Textures — every image the game draws, by key, at the exact size (in
+// world/screen px) the game uses it. TEXTURES.md is the art brief for
+// these. To use real art for one: put the file (PNG or SVG) in
+// assets/textures/ and set its `file` here. On load it's resized to w x h
+// (see prepareTextures()), so a file can be drawn at that size or any
+// multiple with the same aspect ratio — and nothing about gameplay
+// (hitboxes, scaling, physics) changes. Any key without a file, or whose
+// file fails to load, falls back to its built-in code drawing.
+const HOOK_TEX_SIZE = 14;
+const WATER_TILE_SIZE = 128; // seamless tile, repeated across the whole lake
+const BOAT_TIER_TEXTURES = ['boatTier0Texture', 'boatTier1Texture', 'boatTier2Texture']; // hull levels 0-1, 2-3, 4-5
+function boatTextureKey(hullLevel) {
+  return BOAT_TIER_TEXTURES[Math.min(BOAT_TIER_TEXTURES.length - 1, Math.floor(hullLevel / 2))];
+}
+const FISH_KIND_TEXTURES = { minnow: 'fishMinnowTexture', bass: 'fishBassTexture', catfish: 'fishCatfishTexture' };
+function fishKindSize(kind) {
+  return { w: Math.round(FISH_TEX_W * FISH_KINDS[kind].scale), h: Math.round(FISH_TEX_H * FISH_KINDS[kind].scale) };
+}
+const TEXTURE_SPECS = [
+  { key: 'boatTier0Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: null },
+  { key: 'boatTier1Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: null },
+  { key: 'boatTier2Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: null },
+  { key: 'sunkTexture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: null },
+  { key: 'fishMinnowTexture', ...fishKindSize('minnow'), file: null },
+  { key: 'fishBassTexture', ...fishKindSize('bass'), file: null },
+  { key: 'fishCatfishTexture', ...fishKindSize('catfish'), file: null },
+  { key: 'sharkTexture', w: SHARK_TEX_W, h: SHARK_TEX_H, file: null },
+  { key: 'rockTexture', w: ROCK_RADIUS * 2, h: ROCK_RADIUS * 2, file: null },
+  { key: 'gardenRockTexture', w: GARDEN_ROCK_RADIUS * 2, h: GARDEN_ROCK_RADIUS * 2, file: null },
+  { key: 'driftwoodTexture', w: DRIFTWOOD_LEN, h: DRIFTWOOD_WIDTH, file: null },
+  { key: 'hookTexture', w: HOOK_TEX_SIZE, h: HOOK_TEX_SIZE, file: null },
+  { key: 'waterTileTexture', w: WATER_TILE_SIZE, h: WATER_TILE_SIZE, file: null },
+  { key: 'iconRepairTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
+  { key: 'iconSpeedTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
+  { key: 'iconRangeTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
+  { key: 'iconHookSpeedTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
+  { key: 'iconHullTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null }
+];
+const TEXTURE_SOURCE_SUFFIX = '__file'; // loader key for the raw file, before it's resized into its real key
+// Keys whose current texture came from a file rather than code. Real art
+// is drawn in its true colors, so it skips the tints the code drawings
+// rely on to get their color (e.g. a caught fish's kind tint).
+const FILE_TEXTURES = new Set();
 
 class TitleScene extends Phaser.Scene {
   constructor() {
@@ -942,21 +986,61 @@ class MainScene extends Phaser.Scene {
     super('MainScene');
   }
 
+  // Only real art files load here (see TEXTURE_SPECS); everything else is
+  // drawn in code by prepareTextures() at the start of create(). Keys
+  // already in the texture cache (a restart) aren't loaded again.
   preload() {
-    // No external image assets for the MVP — we draw everything
-    // procedurally with Phaser Graphics and bake it into textures.
+    for (const spec of TEXTURE_SPECS) {
+      if (spec.file && !this.textures.exists(spec.key)) this.load.image(spec.key + TEXTURE_SOURCE_SUFFIX, spec.file);
+    }
+    if (!this.textureLoadErrorHooked) { // the scene instance (and its loader) survives restarts
+      this.textureLoadErrorHooked = true;
+      this.load.on('loaderror', (file) => console.warn('Texture file failed to load, using the built-in drawing instead:', file.src));
+    }
+  }
+
+  // Resizes each loaded art file into its real key at exactly the size the
+  // game uses (TEXTURE_SPECS), then draws every key that still has no
+  // texture in code. The game canvas renders at 1 canvas pixel per CSS
+  // pixel, so a texture at its on-screen size loses no visible detail,
+  // and resizing here means no gameplay code needs to know about the
+  // file's own resolution.
+  prepareTextures() {
+    for (const spec of TEXTURE_SPECS) {
+      const srcKey = spec.key + TEXTURE_SOURCE_SUFFIX;
+      if (this.textures.exists(spec.key) || !this.textures.exists(srcKey)) continue;
+      const src = this.textures.get(srcKey).getSourceImage();
+      const canvasTex = this.textures.createCanvas(spec.key, spec.w, spec.h);
+      const ctx = canvasTex.getContext();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(src, 0, 0, spec.w, spec.h);
+      canvasTex.refresh();
+      this.textures.remove(srcKey);
+      FILE_TEXTURES.add(spec.key);
+    }
+
+    // Built-in drawings — each skips its key if a file already filled it.
     this.createWaterTileTexture();
-    this.createCanoeTexture();
-    this.createRockTexture();
+    this.createCanoeTexture('boatTier0Texture', 0x8b5a2b, 0x5c3a1a, 0x6b4423); // plain wooden canoe
+    this.createCanoeTexture('boatTier1Texture', 0x3f7d4a, 0x24502c, 0x8b6a45); // green-painted rowboat
+    this.createCanoeTexture('boatTier2Texture', 0xe9edf0, 0x2f5f8f, 0x9aa9b5); // white fishing boat, blue trim
+    this.createRockTexture('rockTexture', ROCK_RADIUS, { fill: 0x8a8a8a, edge: 0x5f5f5f, dark: 0x6f6f6f, light: 0xa8a8a8 });
+    this.createRockTexture('gardenRockTexture', GARDEN_ROCK_RADIUS, { fill: 0x5b6356, edge: 0x3f443b, dark: 0x495045, light: 0x6f7869 }); // mossy
     this.createDriftwoodTexture();
     this.createSunkTexture();
     this.createHookTexture();
-    this.createFishTexture();
+    for (const kind in FISH_KIND_TEXTURES) {
+      const { w, h } = fishKindSize(kind);
+      this.createFishTexture(FISH_KIND_TEXTURES[kind], w, h);
+    }
     this.createSharkTexture();
     this.createUpgradeIconTextures();
   }
 
   create() {
+    this.prepareTextures();
+
     // Read fresh from localStorage rather than trusting scene-start data,
     // so this stays correct across a Phaser restart (R key, the Restart
     // button) too — neither goes back through TitleScene, which is the
@@ -981,7 +1065,7 @@ class MainScene extends Phaser.Scene {
     // restart too since create() runs again, so players joining at the
     // same time no longer all appear stacked on one spot.
     const spawn = this.pickSpawnPoint();
-    this.boat = this.matter.add.sprite(spawn.x, spawn.y, 'canoeTexture');
+    this.boat = this.matter.add.sprite(spawn.x, spawn.y, boatTextureKey(0));
     this.boat.setScale(WORLD_OBJECT_SCALE);
     this.boat.health = MAX_HEALTH;
     this.boat.lastHitTime = 0;
@@ -1055,9 +1139,8 @@ class MainScene extends Phaser.Scene {
     // Rock garden boulders — plain images, not physics bodies; the boat is
     // kept out of them by resolveGardenCollisions(). See ROCK_GARDENS.
     for (const { x, y } of ROCK_GARDENS.rocks) {
-      this.add.image(x, y, 'rockTexture')
-        .setScale(WORLD_OBJECT_SCALE * GARDEN_ROCK_RADIUS / ROCK_RADIUS)
-        .setTint(GARDEN_ROCK_TINT)
+      this.add.image(x, y, 'gardenRockTexture')
+        .setScale(WORLD_OBJECT_SCALE)
         .setRotation(((x * 7 + y * 13) % 360) * Math.PI / 180); // deterministic variety so the walls don't look stamped
     }
 
@@ -1453,12 +1536,14 @@ class MainScene extends Phaser.Scene {
   // child_added listener above.
   addFish(id, data) {
     if (this.fishSprites[id]) return;
-    const swimmer = this.add.image(data.cx, data.cy, 'fishTexture');
+    // Unknown/missing kind (an older record, or a shark) swims as a bass —
+    // including its texture, so a shark is disguised until it's caught.
+    const kind = !data.isShark && FISH_KINDS[data.kind] ? data.kind : SHARK_CAUGHT_KIND;
+    const swimmer = this.add.image(data.cx, data.cy, FISH_KIND_TEXTURES[kind]);
     swimmer.isShark = data.isShark;
-    // Unknown/missing kind (an older record, or a shark) swims as a bass.
-    swimmer.kind = !data.isShark && FISH_KINDS[data.kind] ? data.kind : SHARK_CAUGHT_KIND;
-    swimmer.kindDef = FISH_KINDS[swimmer.kind];
-    swimmer.setScale(WORLD_OBJECT_SCALE * swimmer.kindDef.scale);
+    swimmer.kind = kind;
+    swimmer.kindDef = FISH_KINDS[kind];
+    swimmer.setScale(WORLD_OBJECT_SCALE); // each kind's texture is already drawn at its own size
     swimmer.fishId = id;
     swimmer.orbitCenterX = data.cx;
     swimmer.orbitCenterY = data.cy;
@@ -1505,7 +1590,7 @@ class MainScene extends Phaser.Scene {
     if (this.remoteBoats[id]) return;
     const pos = this.fromLakeFraction(data.nx, data.ny);
     if (!pos) return; // unusable record — the next sync tick will bring a good one
-    const sprite = this.add.image(pos.x, pos.y, data.sunk ? 'sunkTexture' : 'canoeTexture');
+    const sprite = this.add.image(pos.x, pos.y, 'sunkTexture'); // real texture set by updateRemoteBoat() below
     sprite.setScale(WORLD_OBJECT_SCALE); // same fixed world scale as our own boat — a real boat size everyone agrees on now, not a per-viewer approximation
     sprite.rotation = data.rotation || 0;
     sprite.setDepth(DEPTH_BOAT);
@@ -1547,10 +1632,10 @@ class MainScene extends Phaser.Scene {
     const pos = this.fromLakeFraction(data.nx, data.ny);
     if (!pos) return; // leave the boat where it was rather than jumping it somewhere invalid
     remote.data = data; // last-known state, read by the hit-detection check in updateHook() and drawMinimap()
-    remote.sprite.setTexture(data.sunk ? 'sunkTexture' : 'canoeTexture');
     // Missing on records from before the Hull upgrade existed: level 0.
     // Clamped so a bad value can't blow the sprite up to absurd sizes.
     remote.hullLevel = Phaser.Math.Clamp(Math.floor(data.hullLevel) || 0, 0, UPGRADE_HULL_MAX_PURCHASES);
+    remote.sprite.setTexture(data.sunk ? 'sunkTexture' : boatTextureKey(remote.hullLevel));
     remote.hullScale = hullScale(remote.hullLevel);
     remote.sprite.setScale(WORLD_OBJECT_SCALE * remote.hullScale);
     remote.targetX = pos.x;
@@ -2097,7 +2182,11 @@ class MainScene extends Phaser.Scene {
       fish.setScale(WORLD_OBJECT_SCALE); // sharkTexture is already drawn at full shark size
       fish.setAlpha(1);
     } else {
-      fish.setTint(fish.kindDef.caughtTint);
+      // The code-drawn fish is white and gets its color from this tint;
+      // real art already has its true colors, so it just drops the
+      // underwater-shadow tint instead.
+      if (FILE_TEXTURES.has(fish.texture.key)) fish.clearTint();
+      else fish.setTint(fish.kindDef.caughtTint);
       fish.setAlpha(1);
     }
     this.hookedFish = fish;
@@ -2445,6 +2534,9 @@ class MainScene extends Phaser.Scene {
   // setFixedRotation() (letting collisions spin the boat again), so it's
   // reapplied right after.
   applyHullSize() {
+    // Every boat tier texture is the same canvas size (see TEXTURE_SPECS),
+    // so swapping the look never changes the hitbox — only setScale() does.
+    this.boat.setTexture(boatTextureKey(this.hullLevel));
     this.boat.setScale(WORLD_OBJECT_SCALE * hullScale(this.hullLevel));
     this.boat.setFixedRotation();
   }
@@ -2548,7 +2640,8 @@ class MainScene extends Phaser.Scene {
   // repeats anyway. Wave period matches the tile's own width exactly so
   // it lines up seamlessly at the left/right tiling seam.
   createWaterTileTexture() {
-    const size = 128;
+    if (this.textures.exists('waterTileTexture')) return;
+    const size = WATER_TILE_SIZE;
     const g = this.add.graphics();
     g.fillStyle(0x3a7bd5, 1);
     g.fillRect(0, 0, size, size);
@@ -2629,7 +2722,10 @@ class MainScene extends Phaser.Scene {
     }
   }
 
-  createCanoeTexture() {
+  // Draws one boat tier (see BOAT_TIER_TEXTURES) — the same canoe shape
+  // in each tier's colors, until real art replaces them.
+  createCanoeTexture(key, hullColor, edgeColor, interiorColor) {
+    if (this.textures.exists(key)) return;
     // Convention: at rotation 0, the sprite faces along +x (screen
     // right). So the bow (front) is drawn on the right side of the
     // texture, the stern (back) on the left. This must stay in sync
@@ -2642,8 +2738,8 @@ class MainScene extends Phaser.Scene {
     // sharper point, the stern (left) is blunter. Combined with the
     // fisherman facing the bow below (see the nose nub), this makes
     // "front" readable even at a glance.
-    g.fillStyle(0x8b5a2b, 1);
-    g.lineStyle(2, 0x5c3a1a, 1);
+    g.fillStyle(hullColor, 1);
+    g.lineStyle(2, edgeColor, 1);
     g.beginPath();
     g.moveTo(6, h / 2);            // stern tip (blunter curve into it)
     g.lineTo(16, h / 2 - 9);
@@ -2656,7 +2752,7 @@ class MainScene extends Phaser.Scene {
     g.strokePath();
 
     // Darker interior "box" the fisherman sits inside
-    g.fillStyle(0x6b4423, 1);
+    g.fillStyle(interiorColor, 1);
     g.fillEllipse(w / 2 - 2, h / 2, 46, 14);
 
     // --- Fisherman, seated inside the hull, facing the bow (+x) ---
@@ -2679,11 +2775,12 @@ class MainScene extends Phaser.Scene {
       seatX + 13, h / 2
     );
 
-    g.generateTexture('canoeTexture', w, h);
+    g.generateTexture(key, w, h);
     g.destroy();
   }
 
   createSunkTexture() {
+    if (this.textures.exists('sunkTexture')) return;
     // Same canvas size and same seatX/fisherman coordinates as
     // createCanoeTexture(), so swapping textures on the sprite doesn't
     // cause any visual jump — only the hull disappears.
@@ -2715,13 +2812,13 @@ class MainScene extends Phaser.Scene {
     g.destroy();
   }
 
-  createFishTexture() {
+  // One per fish kind, at that kind's size (see fishKindSize()).
+  createFishTexture(key, w, h) {
+    if (this.textures.exists(key)) return;
     // Drawn in plain white/gray so setTint() gives predictable results:
     // a dark tint reads as a submerged shadow, a warm tint reads as a
     // fish that's just been pulled above the surface. Faces +x, same
     // convention as the canoe texture.
-    const w = FISH_TEX_W;
-    const h = FISH_TEX_H;
     const g = this.add.graphics();
 
     g.fillStyle(0xffffff, 1);
@@ -2729,13 +2826,14 @@ class MainScene extends Phaser.Scene {
     g.fillTriangle(w * 0.3, h / 2, 0, h * 0.12, 0, h * 0.88);
 
     g.fillStyle(0xdddddd, 1);
-    g.fillCircle(w * 0.8, h / 2, 1.6);
+    g.fillCircle(w * 0.8, h / 2, 1.6 * (w / FISH_TEX_W));
 
-    g.generateTexture('fishTexture', w, h);
+    g.generateTexture(key, w, h);
     g.destroy();
   }
 
   createSharkTexture() {
+    if (this.textures.exists('sharkTexture')) return;
     // Only ever shown after a catch (while swimming, sharks use the
     // plain fishTexture like everything else) — so this can just be
     // drawn in its true red colors directly, no tint trickery needed.
@@ -2777,7 +2875,8 @@ class MainScene extends Phaser.Scene {
   }
 
   createHookTexture() {
-    const size = 14;
+    if (this.textures.exists('hookTexture')) return;
+    const size = HOOK_TEX_SIZE;
     const g = this.add.graphics();
 
     // Shaft plus a curled tip — a simple metal J-hook silhouette.
@@ -2818,7 +2917,7 @@ class MainScene extends Phaser.Scene {
       g.lineTo(lo, lo);
       g.closePath();
       g.fillPath();
-      g.generateTexture('iconRepairTexture', s, s);
+      if (!this.textures.exists('iconRepairTexture')) g.generateTexture('iconRepairTexture', s, s); // skip if a file already filled it
       g.destroy();
     }
 
@@ -2831,7 +2930,7 @@ class MainScene extends Phaser.Scene {
       g.lineStyle(3, 0xffffff, 0.6);
       g.lineBetween(s * 0.04, s * 0.32, s * 0.24, s * 0.32);
       g.lineBetween(s * 0.04, s * 0.68, s * 0.24, s * 0.68);
-      g.generateTexture('iconSpeedTexture', s, s);
+      if (!this.textures.exists('iconSpeedTexture')) g.generateTexture('iconSpeedTexture', s, s); // skip if a file already filled it
       g.destroy();
     }
 
@@ -2843,7 +2942,7 @@ class MainScene extends Phaser.Scene {
       g.strokeCircle(s / 2, s / 2, s * 0.24);
       g.fillStyle(0xffffff, 1);
       g.fillCircle(s / 2, s / 2, s * 0.07);
-      g.generateTexture('iconRangeTexture', s, s);
+      if (!this.textures.exists('iconRangeTexture')) g.generateTexture('iconRangeTexture', s, s); // skip if a file already filled it
       g.destroy();
     }
 
@@ -2860,7 +2959,7 @@ class MainScene extends Phaser.Scene {
       g.lineTo(s * 0.55, s * 0.4);
       g.closePath();
       g.fillPath();
-      g.generateTexture('iconHookSpeedTexture', s, s);
+      if (!this.textures.exists('iconHookSpeedTexture')) g.generateTexture('iconHookSpeedTexture', s, s); // skip if a file already filled it
       g.destroy();
     }
 
@@ -2886,27 +2985,30 @@ class MainScene extends Phaser.Scene {
       g.lineTo(s * 0.15, s * 0.22);
       g.closePath();
       g.fillPath();
-      g.generateTexture('iconHullTexture', s, s);
+      if (!this.textures.exists('iconHullTexture')) g.generateTexture('iconHullTexture', s, s); // skip if a file already filled it
       g.destroy();
     }
   }
 
-  createRockTexture() {
-    const size = ROCK_RADIUS * 2;
-    const cx = ROCK_RADIUS;
-    const cy = ROCK_RADIUS;
+  // Used for both normal rocks and rock-garden boulders (bigger, mossy).
+  createRockTexture(key, radius, colors) {
+    if (this.textures.exists(key)) return;
+    const size = radius * 2;
+    const cx = radius;
+    const cy = radius;
+    const k = radius / ROCK_RADIUS; // detail positions were tuned at ROCK_RADIUS
     const g = this.add.graphics();
 
     // Slightly irregular rock silhouette (a wobbled circle)
-    g.fillStyle(0x8a8a8a, 1);
-    g.lineStyle(2, 0x5f5f5f, 1);
+    g.fillStyle(colors.fill, 1);
+    g.lineStyle(2, colors.edge, 1);
     g.beginPath();
     const points = 10;
     for (let i = 0; i <= points; i++) {
       const angle = (i / points) * Math.PI * 2;
       const wobble = 1 + (i % 2 === 0 ? 0.08 : -0.06);
-      const px = cx + Math.cos(angle) * ROCK_RADIUS * wobble;
-      const py = cy + Math.sin(angle) * ROCK_RADIUS * wobble;
+      const px = cx + Math.cos(angle) * radius * wobble;
+      const py = cy + Math.sin(angle) * radius * wobble;
       if (i === 0) g.moveTo(px, py);
       else g.lineTo(px, py);
     }
@@ -2915,12 +3017,12 @@ class MainScene extends Phaser.Scene {
     g.strokePath();
 
     // A couple of darker shading patches for a bit of depth
-    g.fillStyle(0x6f6f6f, 0.6);
-    g.fillEllipse(cx - 5, cy + 4, 14, 9);
-    g.fillStyle(0xa8a8a8, 0.6);
-    g.fillEllipse(cx + 4, cy - 6, 10, 7);
+    g.fillStyle(colors.dark, 0.6);
+    g.fillEllipse(cx - 5 * k, cy + 4 * k, 14 * k, 9 * k);
+    g.fillStyle(colors.light, 0.6);
+    g.fillEllipse(cx + 4 * k, cy - 6 * k, 10 * k, 7 * k);
 
-    g.generateTexture('rockTexture', size, size);
+    g.generateTexture(key, size, size);
     g.destroy();
   }
 
@@ -2928,6 +3030,7 @@ class MainScene extends Phaser.Scene {
   // driftwood piece rotates the sprite 90° at creation instead of this
   // being drawn twice, see the DRIFTWOOD_CONFIGS loop in create().
   createDriftwoodTexture() {
+    if (this.textures.exists('driftwoodTexture')) return;
     const w = DRIFTWOOD_LEN;
     const h = DRIFTWOOD_WIDTH;
     const g = this.add.graphics();

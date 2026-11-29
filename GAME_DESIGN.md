@@ -91,8 +91,12 @@ the boat contained.
   is solid and cannot be entered.
 
 ## Visual style
-- Simple, flat, hand-drawn-looking shapes (procedurally drawn, no
-  external image assets yet).
+- Simple, flat, hand-drawn-looking shapes, currently all drawn in
+  code. Real art can replace any texture one at a time without
+  touching gameplay — see TEXTURES.md for the full list and sizes.
+- The boat's look changes with Hull upgrades: levels 0-1, 2-3 and 4-5
+  each have their own boat texture (placeholders for now: brown canoe,
+  green rowboat, white fishing boat with blue trim).
 - Palette: blue water, sand beach, green land, brown wooden canoe,
   small red-shirted fisherman, gray rock.
 - Land border, from water outward: **beach** (sand) → **grass** (with

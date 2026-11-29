@@ -1198,6 +1198,28 @@
       boulder went 100, 95, 90, 85 at 1-second steps and stopped as soon
       as it let go.
 
+## Done (v47)
+- [x] Texture setup for real art. `TEXTURE_SPECS` lists all 18
+      texture keys with exact sizes and an optional `file`;
+      `prepareTextures()` loads files resized to exactly that size and
+      falls back to the code drawings for everything else. New
+      TEXTURES.md art brief (sizes, facing, hitboxes, tint behavior,
+      what isn't swappable yet) and `assets/textures/` folder.
+- [x] Boats get a separate texture per hull tier (levels 0-1, 2-3, 4-5);
+      placeholders are the canoe recolored brown, green, and white with
+      blue trim. Fish get one texture per kind, drawn at that kind's
+      size. Garden boulders get their own mossy texture instead of a
+      tinted, scaled normal rock.
+- [x] Verified with no files: all 18 keys exist at their listed sizes;
+      buying hull levels swaps tier textures at levels 2 and 4 with the
+      hitbox unchanged (54x18 up to 86x29) and rotation still locked;
+      200 fish use their kind's texture, the 5 sharks the bass one.
+      With temporary test files: a 4x SVG boat came out at exactly
+      76x34 with the hitbox still 54x18 and showed in game; a catfish
+      file loaded and, when caught, dropped its tint while a code-drawn
+      bass still got its green tint; a missing file logged a warning
+      and fell back; file art survived a restart. Test files deleted.
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the
@@ -1218,9 +1240,11 @@
 - [ ] Playtest v16 (spacebar) and v17 (mobile controls) on a real
       touch device — neither has had a genuine touch-input playtest yet
 - [ ] More upgrades beyond the current four
-- [ ] Replace procedural graphics with real hand-drawn/pixel art —
-      include distinct fish textures: catfish and bass read too similar
-      underwater (only size differs), reported after v40's phone test
+- [ ] Replace procedural graphics with real art, one texture at a time
+      (see TEXTURES.md; set `file` in `TEXTURE_SPECS`). Include distinct
+      fish silhouettes: catfish and bass read too similar underwater
+      (only size differs), reported after v40's phone test. Boats need
+      three tiers (hull levels 0-1, 2-3, 4-5).
 - [ ] Add a subtle bobbing/rocking animation to the canoe while idle
 - [ ] Add paddle-splash particle effect when moving
 - [ ] Add ambient sound (water, birds) and a paddle sound, plus a

@@ -15,6 +15,8 @@
 ```
 index.html          - The entire game: HTML shell + Phaser game code
 database.rules.json  - Firebase Realtime Database security rules (pasted into the console)
+TEXTURES.md          - Art brief: every texture's key, size, facing, and hitbox
+assets/textures/     - Real art files (PNG/SVG), hooked up in TEXTURE_SPECS
 GAME_DESIGN.md       - What the game is and what's in/out of scope
 ARCHITECTURE.md      - This file
 TODO.md              - Running list of planned work
@@ -277,6 +279,38 @@ the sprite toward those targets every frame instead:
   or writes will start failing silently.
 - `.info/serverTimeOffset` is a special path that rules don't apply to,
   so `serverNow()` works before sign-in completes.
+
+## Textures (art files and fallbacks)
+- `TEXTURE_SPECS` lists every texture key with its exact in-game size
+  and an optional `file`. `MainScene.preload()` loads only entries with
+  a file (under a temporary `<key>__file` key); `prepareTextures()`, the
+  first thing in `create()`, draws each loaded file into a canvas texture
+  under the real key at exactly the listed size, then runs every
+  `create*Texture()` drawer, each of which skips its key if a file
+  already filled it. A missing or broken file logs a warning and falls
+  back to the drawing.
+- Resizing on load means no gameplay code knows a file's own
+  resolution. That matters most for the boat: Matter bodies scale with
+  their sprite's scale, so a 4x-resolution image would otherwise need
+  its hitbox rescaled too. It costs nothing visible, since Phaser
+  renders at one canvas pixel per CSS pixel.
+- Textures persist across scene restarts, so files load once per page
+  load and drawers run once per key.
+- `FILE_TEXTURES` records which keys came from files. Code-drawn fish
+  are white and get their caught color from a tint; file art keeps its
+  true colors, so `catchFish()` clears the tint instead.
+- Boat tiers: `boatTextureKey(hullLevel)` picks from
+  `BOAT_TIER_TEXTURES` (levels 0-1, 2-3, 4-5). `applyHullSize()` swaps
+  the texture along with the scale; all tiers share one canvas size,
+  so the swap never moves the hitbox (verified: 54x18 to 86x29 across
+  levels, same as before). Remote boats pick their tier from the synced
+  `hullLevel`.
+- Fish: one texture per kind (`FISH_KIND_TEXTURES`), drawn at
+  `fishKindSize()` (base fish size times the kind's `scale`), so fish
+  sprites are no longer scaled at runtime. Sharks swim with the bass
+  texture and swap to `sharkTexture` when caught.
+- Phaser's loader rejects `data:` URIs (it waits forever on them), so
+  `file` must be a real path.
 
 ## Rock gardens
 - Layout is data, not randomness: `GARDEN_OUTER_H/V` and

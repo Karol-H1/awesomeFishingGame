@@ -1,0 +1,123 @@
+# Texture list (art brief)
+
+Every image the game draws, with the exact size it's shown at, which way
+it faces, and what to keep in mind. Right now every one of these is drawn
+in code; real art replaces them one at a time (see **Adding art** below).
+Anything without a file keeps its current look, so the game never breaks
+halfway through.
+
+## General rules
+
+- **View:** straight top-down (looking down at the water), like the
+  current art. No perspective or side views.
+- **Facing:** anything that moves faces **right** (the front of the boat
+  or fish points to the right edge of the image). The game rotates it.
+- **Background:** transparent, except the water tile.
+- **Format:** PNG or SVG.
+- **Size:** draw at the size listed, or at an exact multiple of it with
+  the same proportions (2x, 4x...). The game shrinks it to the listed
+  size on load. The game renders at one canvas pixel per screen point,
+  so nothing beyond the listed size is visible anyway. Drawing bigger
+  is fine; it just gets resized.
+- **Pixel art:** if you go for pixel art, draw it at exactly the listed
+  size (1x). Resizing a multiple works but softens hard pixel edges.
+- **Hitboxes don't change with art.** Collisions use fixed shapes listed
+  below. Keep the solid part of each object inside its hitbox, or
+  players will see things touch without colliding (or the reverse).
+
+## Boats
+
+The hull gets bigger with each Hull upgrade (1x at level 0 up to 1.6x
+at level 5) by scaling the image, and the look changes every two
+levels:
+
+| Key | Hull levels | Placeholder now | Size | Hitbox at 1x |
+|---|---|---|---|---|
+| `boatTier0Texture` | 0-1 | brown wooden canoe | 76 x 34 | 54 x 18 rectangle, centered |
+| `boatTier1Texture` | 2-3 | green rowboat (recolored canoe) | 76 x 34 | same |
+| `boatTier2Texture` | 4-5 | white fishing boat (recolored canoe) | 76 x 34 | same |
+| `sunkTexture` | any | fisherman in the water, ripples | 76 x 34 | none (boat has sunk) |
+
+- All four must use the **same canvas size**, so swapping between them
+  never shifts the boat.
+- Keep the hull inside the centered 54 x 18 box. The extra canvas space
+  is for things that may stick out a little (oars, ripples).
+- Bigger tiers should look heavier and slower (the boat really is
+  slower), e.g. canoe, then rowboat with oars, then a small motor
+  fishing boat with a cabin.
+- Show where the fisherman sits; the current art puts them a bit behind
+  the middle, facing the front.
+- Hull levels 4-5 are drawn at 1.48x-1.6x, so that tier is enlarged the
+  most. Clean, bold shapes hold up best.
+
+## Fish
+
+| Key | What | Size | Notes |
+|---|---|---|---|
+| `fishMinnowTexture` | minnow (small, fast) | 13 x 7 | very small: needs a simple, readable shape |
+| `fishBassTexture` | bass | 20 x 10 | **sharks also wear this one while swimming** |
+| `fishCatfishTexture` | catfish (big, slow) | 32 x 16 | needs to read clearly differently from the bass, e.g. whiskers, wide flat head |
+| `sharkTexture` | shark, revealed when caught | 48 x 24 | only shown after it's hooked |
+
+- **While swimming, every fish is drawn as a dark, see-through shadow**:
+  the game tints the image dark blue at 55% opacity. So the
+  **silhouette** is what players see; colors only show once a fish is
+  caught. Make the outlines distinct: thin minnow, classic bass, wide
+  catfish with whiskers.
+- Draw fish in their real colors. Real art isn't tinted when caught,
+  only the code drawings are. (They're plain white and get their color
+  from the tint.)
+- Sharks swim disguised as bass, so a bass-shaped shadow might be a
+  shark. Don't add anything to the bass image that would give that away.
+
+## Obstacles
+
+| Key | What | Size | Hitbox |
+|---|---|---|---|
+| `rockTexture` | normal rock (deals damage) | 40 x 40 | circle, radius 20 |
+| `gardenRockTexture` | rock garden boulder | 52 x 52 | circle, radius 26 |
+| `driftwoodTexture` | floating log, lying flat | 46 x 16 | 46 x 16 rectangle |
+
+- Rocks are seen from above and rotated randomly, so any orientation
+  should look fine.
+- Garden boulders should look like they belong together (the current
+  art is a mossy gray-green). Gaps between them are only ~21-26px, so
+  keep the visible edge close to the circle, or gaps will look wrong.
+- The driftwood image lies horizontally; logs moving up and down are
+  the same image rotated 90°.
+
+## Other
+
+| Key | What | Size | Notes |
+|---|---|---|---|
+| `hookTexture` | fishing hook | 14 x 14 | also shown 2.5x bigger as the phone's hook-button icon |
+| `waterTileTexture` | water | 128 x 128 | **must tile seamlessly**: repeated across the whole lake |
+| `iconRepairTexture` | shop: Repair | ~27 x 27 | square; exact size depends on the screen (see below) |
+| `iconSpeedTexture` | shop: Boat Speed | ~27 x 27 | |
+| `iconRangeTexture` | shop: Hook Range | ~27 x 27 | |
+| `iconHookSpeedTexture` | shop: Hook Speed | ~27 x 27 | |
+| `iconHullTexture` | shop: Hull | ~27 x 27 | |
+
+- Shop icons are sized to the screen (28 x 28 at most, ~24-27 on
+  phones). Draw them square at 112 x 112 (4x) and they'll be shrunk to
+  fit.
+
+## Not swappable yet
+
+These are drawn directly in code and have no image to replace. Ask if
+you want art for one; each needs a code change first:
+
+- the shore ring (grass, pine trees, sand beach)
+- health bars, the hook-range circle, the minimap
+- HUD panels, shop buttons, joystick and hook button backgrounds
+- text (nicknames, "+N" popups, "Ouch", "Shark Attack")
+
+## Adding art
+
+1. Put the file in `assets/textures/`, e.g.
+   `assets/textures/boat-tier0.png`.
+2. In `index.html`, find `TEXTURE_SPECS` and set that key's `file`:
+   `{ key: 'boatTier0Texture', ..., file: 'assets/textures/boat-tier0.png' }`.
+   (Or just tell Claude which file is which.)
+3. Reload. If the file is missing or broken, the console says so and the
+   built-in drawing is used instead.
