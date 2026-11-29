@@ -378,11 +378,13 @@ const MIN_RANGE_ZOOM = 0.5;
 const UPGRADE_REPAIR_COST = 3;
 const UPGRADE_SPEED_COST = 5;
 const UPGRADE_SPEED_INCREMENT = 15;
+const UPGRADE_SPEED_MAX_PURCHASES = 6; // 100 -> 190 px/s; capped so the shop's progress bar has a max (see drawUpgradeProgress())
 const UPGRADE_RANGE_COST = 5;
 const UPGRADE_RANGE_INCREMENT = 25;
 const UPGRADE_RANGE_MAX_PURCHASES = 6; // beyond this, MIN_RANGE_ZOOM's floor can no longer keep the circle fully on screen
 const UPGRADE_HOOK_SPEED_COST = 5;
 const UPGRADE_HOOK_SPEED_INCREMENT = 50;
+const UPGRADE_HOOK_SPEED_MAX_PURCHASES = 6; // 300 -> 600 px/s; capped for the same reason
 // Each purchase of a permanent upgrade (Boat Speed, Hook Range, Hook
 // Speed) raises that upgrade's own price by this much, so upgrades get
 // steadily harder to stack. Added when fish kinds made the average catch
@@ -533,7 +535,9 @@ const GARDEN_EPSILON = 0.01; // px of overlap ignored, so a boat resting exactly
 const UPGRADE_BUTTON_W = Math.round(84 * TOUCH_UI_SCALE);
 const UPGRADE_BUTTON_H = Math.round(68 * TOUCH_UI_SCALE);
 const UPGRADE_BUTTON_GAP = Math.round(8 * TOUCH_UI_SCALE);
-const UPGRADE_ICON_SIZE = Math.round(28 * TOUCH_UI_SCALE); // icon texture is drawn fully proportional to this, safe to scale directly
+const UPGRADE_ICON_SIZE = Math.round(28 * TOUCH_UI_SCALE);
+const UPGRADE_BAR_INSET = Math.round(10 * TOUCH_UI_SCALE);   // progress bar's side margin inside a shop button
+const UPGRADE_BAR_HEIGHT = Math.max(3, Math.round(5 * TOUCH_UI_SCALE)); // icon texture is drawn fully proportional to this, safe to scale directly
 
 // Screen-space height of the top HUD strip (fish count + upgrade shop),
 // now that the HUD is a fixed overlay rather than baked into the top of
@@ -780,11 +784,11 @@ const TEXTURE_SPECS = [
   { key: 'waterTileTexture', w: WATER_TILE_SIZE, h: WATER_TILE_SIZE, res: TILE_RES, file: 'assets/textures/water.svg' },
   { key: 'shoreTexture', w: SHORE_TILE_W, h: SHORE_DEPTH, res: TILE_RES, file: 'assets/textures/shore.svg' },
   { key: 'shoreCornerTexture', w: SHORE_CORNER_SIZE, h: SHORE_CORNER_SIZE, res: TILE_RES, file: 'assets/textures/shore-corner.svg' },
-  { key: 'iconRepairTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
-  { key: 'iconSpeedTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
-  { key: 'iconRangeTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
-  { key: 'iconHookSpeedTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
-  { key: 'iconHullTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null }
+  { key: 'iconRepairTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: 'assets/textures/icon-repair.svg' },
+  { key: 'iconSpeedTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: 'assets/textures/icon-speed.svg' },
+  { key: 'iconRangeTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: 'assets/textures/icon-range.svg' },
+  { key: 'iconHookSpeedTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: 'assets/textures/icon-hookspeed.svg' },
+  { key: 'iconHullTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: 'assets/textures/icon-hull.svg' }
 ];
 // Resolution a texture is stored at: its spec's `res` if it has one
 // (the big tiles), otherwise TEXTURE_RES. Whatever draws it scales by
@@ -1260,6 +1264,8 @@ class MainScene extends Phaser.Scene {
     this.maxHealth = MAX_HEALTH;
     this.hookRange = HOOK_RANGE;
     this.hookRangeUpgrades = 0; // capped at UPGRADE_RANGE_MAX_PURCHASES, see the Hook Range shop entry
+    this.boatSpeedUpgrades = 0; // capped at UPGRADE_SPEED_MAX_PURCHASES
+    this.hookSpeedUpgrades = 0; // capped at UPGRADE_HOOK_SPEED_MAX_PURCHASES
     this.hookSpeed = HOOK_SPEED;
 
     // Timestamp (this.time.now) until which boat controls are locked —
@@ -2588,6 +2594,9 @@ class MainScene extends Phaser.Scene {
         cost: UPGRADE_REPAIR_COST,
         costIncrease: 0, // flat — see UPGRADE_COST_INCREASE
         isAvailable: () => this.boat.health < this.maxHealth,
+        // Not a level-up, so its bar shows current health instead: how
+        // much a repair would restore.
+        fraction: () => this.boat.health / this.maxHealth,
         apply: () => { this.boat.health = this.maxHealth; }
       },
       {
@@ -2595,14 +2604,17 @@ class MainScene extends Phaser.Scene {
         icon: 'iconSpeedTexture',
         cost: UPGRADE_SPEED_COST,
         costIncrease: UPGRADE_COST_INCREASE,
-        isAvailable: () => true,
-        apply: () => { this.boatSpeed += UPGRADE_SPEED_INCREMENT; }
+        progress: () => ({ level: this.boatSpeedUpgrades, max: UPGRADE_SPEED_MAX_PURCHASES }),
+        isMaxed: () => this.boatSpeedUpgrades >= UPGRADE_SPEED_MAX_PURCHASES,
+        isAvailable: () => this.boatSpeedUpgrades < UPGRADE_SPEED_MAX_PURCHASES,
+        apply: () => { this.boatSpeedUpgrades++; this.boatSpeed += UPGRADE_SPEED_INCREMENT; }
       },
       {
         label: 'Hook Range',
         icon: 'iconRangeTexture',
         cost: UPGRADE_RANGE_COST,
         costIncrease: UPGRADE_COST_INCREASE,
+        progress: () => ({ level: this.hookRangeUpgrades, max: UPGRADE_RANGE_MAX_PURCHASES }),
         isMaxed: () => this.hookRangeUpgrades >= UPGRADE_RANGE_MAX_PURCHASES,
         // Capped, unlike the other repeatable upgrades — updateRangeZoom()'s
         // MIN_RANGE_ZOOM floor stops the camera from zooming out forever,
@@ -2622,14 +2634,17 @@ class MainScene extends Phaser.Scene {
         icon: 'iconHookSpeedTexture',
         cost: UPGRADE_HOOK_SPEED_COST,
         costIncrease: UPGRADE_COST_INCREASE,
-        isAvailable: () => true,
-        apply: () => { this.hookSpeed += UPGRADE_HOOK_SPEED_INCREMENT; }
+        progress: () => ({ level: this.hookSpeedUpgrades, max: UPGRADE_HOOK_SPEED_MAX_PURCHASES }),
+        isMaxed: () => this.hookSpeedUpgrades >= UPGRADE_HOOK_SPEED_MAX_PURCHASES,
+        isAvailable: () => this.hookSpeedUpgrades < UPGRADE_HOOK_SPEED_MAX_PURCHASES,
+        apply: () => { this.hookSpeedUpgrades++; this.hookSpeed += UPGRADE_HOOK_SPEED_INCREMENT; }
       },
       {
         label: 'Hull',
         icon: 'iconHullTexture',
         cost: UPGRADE_HULL_COST,
         costIncrease: UPGRADE_COST_INCREASE,
+        progress: () => ({ level: this.hullLevel, max: UPGRADE_HULL_MAX_PURCHASES }),
         isMaxed: () => this.hullLevel >= UPGRADE_HULL_MAX_PURCHASES,
         isAvailable: () => this.hullLevel < UPGRADE_HULL_MAX_PURCHASES,
         apply: () => {
@@ -2654,7 +2669,8 @@ class MainScene extends Phaser.Scene {
     // proportional (not overflowing) as the button itself resizes. No
     // label row anymore (see def.label below) — that space goes to a
     // bit more breathing room around the icon instead.
-    const iconOffsetY = Math.round(28 * TOUCH_UI_SCALE);
+    const iconOffsetY = Math.round(26 * TOUCH_UI_SCALE);
+    const barOffsetY = Math.round(44 * TOUCH_UI_SCALE);  // progress bar, between the icon and the price
     const costOffsetY = Math.round(58 * TOUCH_UI_SCALE);
     const buttonFontSize = Math.round(10 * TOUCH_UI_SCALE) + 'px';
 
@@ -2684,7 +2700,8 @@ class MainScene extends Phaser.Scene {
         color: '#ffd873'
       }).setOrigin(0.5).setDepth(DEPTH_TOUCH_UI).setScrollFactor(0);
 
-      const button = { def, box, icon, costText };
+      const bar = this.add.graphics().setDepth(DEPTH_TOUCH_UI).setScrollFactor(0);
+      const button = { def, box, icon, costText, bar, barX: x + UPGRADE_BAR_INSET, barY: y + barOffsetY, barKey: null };
 
       // A Zone rather than making the graphics box itself interactive —
       // Graphics objects have no inherent size Phaser can hit-test, so
@@ -2707,11 +2724,43 @@ class MainScene extends Phaser.Scene {
       button.box.setAlpha(alpha);
       button.icon.setAlpha(alpha);
       button.costText.setAlpha(alpha);
+      button.bar.setAlpha(alpha);
+      this.drawUpgradeProgress(button);
       // Prices change after every purchase (see UPGRADE_COST_INCREASE),
       // and a capped upgrade shows "Max" instead of a price it can't use.
       const maxed = button.def.isMaxed && button.def.isMaxed();
       const label = maxed ? 'Max' : button.def.cost + ' fish';
       if (button.costText.text !== label) button.costText.setText(label);
+    }
+  }
+
+  // The progress bar inside each shop button: one segment per level for
+  // upgrades (gold = bought), or current health for Repair (colored like
+  // the boat's health bar). Only redrawn when what it shows changes, since
+  // refreshUpgradeButtons() runs every frame.
+  drawUpgradeProgress(button) {
+    const def = button.def;
+    const prog = def.progress ? def.progress() : null;
+    const frac = def.fraction ? Phaser.Math.Clamp(def.fraction(), 0, 1) : null;
+    const key = prog ? prog.level + '/' + prog.max : 'f' + Math.round(frac * 100);
+    if (key === button.barKey) return;
+    button.barKey = key;
+    const g = button.bar, x = button.barX, y = button.barY;
+    const w = UPGRADE_BUTTON_W - 2 * UPGRADE_BAR_INSET, h = UPGRADE_BAR_HEIGHT;
+    g.clear();
+    if (prog) {
+      const gap = Math.max(1, Math.round(2 * TOUCH_UI_SCALE));
+      const segW = (w - gap * (prog.max - 1)) / prog.max;
+      for (let i = 0; i < prog.max; i++) {
+        const filled = i < prog.level;
+        g.fillStyle(filled ? 0xffd166 : 0xffffff, filled ? 1 : 0.18);
+        g.fillRoundedRect(x + i * (segW + gap), y, segW, h, Math.min(2, h / 2));
+      }
+    } else {
+      g.fillStyle(0xffffff, 0.18);
+      g.fillRoundedRect(x, y, w, h, Math.min(2, h / 2));
+      g.fillStyle(frac > 0.5 ? 0x4caf50 : (frac > 0.25 ? 0xf0ad4e : 0xd9534f), 1);
+      if (frac > 0) g.fillRoundedRect(x, y, w * frac, h, Math.min(2, h / 2));
     }
   }
 

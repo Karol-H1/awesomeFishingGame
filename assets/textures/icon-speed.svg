@@ -1,0 +1,10 @@
+<!-- Shop icon: Boat Speed - a spinning gold propeller. Drawn at 112x112 (4x the ~28px shop icon); shown on a dark button. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M14 40 A44 44 0 0 1 40 12" fill="none" stroke="#9be6ff" stroke-width="6"/>
+<path d="M98 72 A44 44 0 0 1 72 100" fill="none" stroke="#9be6ff" stroke-width="6"/>
+<path d="M56 56 Q97.8 42.4 101.3 64.0 Q75.1 67.0 56 56 Z" fill="#f0a836" stroke="#1b120c" stroke-width="5"/><path d="M56 56 Q46.9 99.0 26.4 91.2 Q36.9 67.0 56 56 Z" fill="#f0a836" stroke="#1b120c" stroke-width="5"/><path d="M56 56 Q23.3 26.6 40.3 12.8 Q56.0 34.0 56 56 Z" fill="#f0a836" stroke="#1b120c" stroke-width="5"/>
+<circle cx="56" cy="56" r="11" fill="#ffd166" stroke="#1b120c" stroke-width="5"/>
+<circle cx="56" cy="56" r="4" fill="#1b120c"/>
+</g>
+</svg>

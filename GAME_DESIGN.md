@@ -357,6 +357,13 @@ the boat contained.
   label — the icon alone identifies the upgrade), and dims when it
   can't currently be bought (not enough fish, or — for Repair
   specifically — the boat is already at full health).
+- **Progress bars:** under each icon, a segmented bar shows how far that
+  upgrade is toward its max, one segment per level, gold when bought
+  (Boat Speed 6, Hook Range 6, Hook Speed 6, Hull 5). Repair's bar shows
+  current health instead (green/orange/red), i.e. how much a repair
+  would restore. Icons: a life ring (Repair), a propeller (Boat Speed),
+  a rod casting far (Hook Range), a hook with a lightning bolt (Hook
+  Speed), a plank shield (Hull).
 - **Rising prices:** every purchase of a permanent upgrade (Boat
   Speed, Hook Range, Hook Speed) raises that upgrade's own price by 2
   fish (5, 7, 9, 11...), so stacking one upgrade gets steadily harder.
@@ -368,7 +375,7 @@ the boat contained.
   - **Repair** (3 fish): restores the boat to full health. Only
     purchasable when damaged.
   - **Boat Speed** (5 fish, +2 each time): permanently raises boat
-    speed by 15px/sec. Repeatable, no cap.
+    speed by 15px/sec. Capped at 6 purchases (100 up to 190 px/sec).
   - **Hook Range** (5 fish, +2 each time): permanently raises the hook's max cast
     range by 25px; the faint range circle grows to match immediately,
     and the camera eases out slightly to keep it on screen (see Camera
@@ -377,7 +384,8 @@ the boat contained.
     the shop stops offering it rather than let the circle start clipping
     again.
   - **Hook Speed** (5 fish, +2 each time): permanently raises hook
-    cast/return speed by 50px/sec. Repeatable, no cap.
+    cast/return speed by 50px/sec. Capped at 6 purchases (300 up to
+    600 px/sec).
   - **Hull** (5 fish, +2 each time, shield icon): a bigger, tougher,
     slower boat. Capped at 5 purchases. Each one:
     - adds 25 max health (100 up to 225), and scales current health up
