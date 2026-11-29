@@ -133,6 +133,26 @@ the boat contained.
   across every hazard, rocks and driftwood alike), so leaning on a
   rock or getting shoved along by a log keeps hurting, but never
   faster than once a second.
+- **Rock gardens** — two refuges for small boats, in opposite corners
+  (top-left and bottom-right, mirror images of each other), each about
+  1080x670px. Each has an L-shaped outer wall of mossy boulders facing
+  the open lake and a second L-shaped inner wall ~350px further in.
+  Walls have gaps of three widths:
+  - most gaps fit hull level 0-1 only;
+  - a few fit up to level 2;
+  - one per wall fits up to level 3 (a squeeze);
+  - nothing fits level 4 or 5.
+  So the inner area is reachable at hull level 3 or below, and it's
+  deeper than the longest hook range (275) from outside the outer wall,
+  so a big boat parked outside can't hook boats in there. Garden
+  boulders are harmless (no damage) and use a different collision
+  check than everything else: the boat counts as a circle exactly as
+  wide as its hull, so the angle you approach at doesn't matter and
+  round boulders nudge you into a gap you're close to. Gap widths sit
+  halfway between two hull levels' widths, so it's exact: a gap fits
+  or it doesn't. Both gardens stay well clear of every driftwood lane,
+  show as dotted L-shapes on the minimap, and boats never spawn inside
+  one.
 - The boat spawns at a random point in the water, re-rolled on every
   restart, so players joining together don't start stacked on one
   spot. The point keeps clear of the shore, every rock, and every

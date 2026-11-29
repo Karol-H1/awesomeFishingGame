@@ -278,6 +278,32 @@ the sprite toward those targets every frame instead:
 - `.info/serverTimeOffset` is a special path that rules don't apply to,
   so `serverNow()` works before sign-in completes.
 
+## Rock gardens
+- Layout is data, not randomness: `GARDEN_OUTER_H/V` and
+  `GARDEN_INNER_H/V` are strings of gap codes (`c` closed, `1`/`2`/`3`
+  tiers) read from the shore outward; `gardenArm()` turns one into
+  boulder positions and `buildRockGardens()` assembles both L-shaped
+  walls plus `GARDEN_DECOR`, mirrored into the two corners. Computed
+  once at load as `ROCK_GARDENS` (`rocks`, and `bounds` for spawn
+  exclusion). Everyone builds the identical gardens, nothing synced.
+- `GARDEN_GAPS` tiers are midpoints between `hullWidth()` of adjacent
+  levels, so retuning hull scaling keeps the tiers meaning the same
+  thing. Changing a pattern changes that arm's length — re-check the
+  driftwood clearance (currently 130px minimum) if you do.
+- Boulders are plain images, **not Matter bodies**. Measured before
+  building: with Matter, the boat's rectangle is far wider than its hull
+  at any angle (even level 0 needs near-perfect aim through a tight gap),
+  and Matter lets a body 2-3px too wide squeeze between two round rocks
+  (a whole hull level). Instead `resolveGardenCollisions()` runs right
+  after the physics step each frame and keeps the boat's center outside
+  a circle of radius `GARDEN_ROCK_RADIUS + hullWidth()/2` around each
+  boulder: one overlap → radial push-out; two → snap to the nearer
+  intersection point of the two circles (the gap's mouth; pushing out of
+  each in turn let boats creep through gaps one level too narrow); still
+  overlapping → back to `lastGardenSafePos`.
+- The H hitbox view draws this circle in teal alongside the red Matter
+  rectangle.
+
 ## Lake background layering
 Two pieces, both sized to the world (`WORLD_WIDTH`/`WORLD_HEIGHT`), not
 the browser window:

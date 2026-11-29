@@ -240,7 +240,7 @@ const ROCK_RADIUS = 20;
 // all of them (see pickSpawnPoint()).
 const ROCK_POSITIONS = [
   { nx: 0.50, ny: 0.50 },
-  { nx: 0.20, ny: 0.18 },
+  // (0.20, 0.18) removed — it sat inside the top-left rock garden, see GARDEN_*
   { nx: 0.40, ny: 0.12 },
   { nx: 0.62, ny: 0.20 },
   { nx: 0.82, ny: 0.14 },
@@ -339,6 +339,92 @@ const HULL_SPEED_FACTOR_PER_LEVEL = 0.88; // speed x0.88 per level -> ~0.53x at 
 function hullMaxHealth(level) { return MAX_HEALTH + level * HULL_HEALTH_PER_LEVEL; }
 function hullScale(level) { return 1 + level * HULL_SCALE_PER_LEVEL; }
 function hullSpeedFactor(level) { return Math.pow(HULL_SPEED_FACTOR_PER_LEVEL, level); }
+function hullWidth(level) { return HITBOX_H * hullScale(level); } // 18, 20.2, 22.3, 24.5, 26.6, 28.8
+
+// Rock gardens — a refuge for small boats in two opposite corners of the
+// lake (top-left and bottom-right, a 180° mirror of each other). Each is
+// an L-shaped outer wall of boulders facing the open lake, then a second
+// L-shaped inner wall ~350px further in, with gaps of different widths:
+//   tier 1 gaps fit hull level 0-1 (most gaps)
+//   tier 2 gaps fit level 0-2 (a few)
+//   tier 3 gaps fit level 0-3 (one per wall: "squeeze through very few")
+//   nothing fits level 4+.
+// Gap widths are computed halfway between two levels' hull widths, so
+// they stay correct if the hull scaling is ever retuned.
+//
+// Garden boulders are NOT Matter bodies. Matter treats the boat as its
+// long rectangle, so (a) at any angle it's far wider than its hull — even
+// a level 0 boat would need near-perfect aim to get through a tight gap
+// on a joystick — and (b) it lets a body 2-3px too wide squeeze through
+// between two round rocks, which is a whole hull level. Instead
+// resolveGardenCollisions() treats the boat as a circle exactly
+// hullWidth() across: angle doesn't matter, round boulders nudge you
+// into a gap you're close to, and a gap either fits or it doesn't.
+// Garden boulders are harmless (no damage) — brushing them while
+// threading a gap shouldn't hurt in the one place meant to be safe.
+//
+// The outer wall's far edge stays clear of every driftwood lane: in the
+// top-left, its lowest boulder edge is 130px from the nearest log's
+// edge (lane at y fraction 0.30); every lane is at least that far from
+// both gardens (measured).
+const GARDEN_ROCK_RADIUS = 26; // rockTexture (ROCK_RADIUS 20) drawn at 1.3x
+const GARDEN_ROCK_TINT = 0xa9b79f; // a mossy gray-green, to set garden boulders apart from damaging rocks
+const GARDEN_GAPS = {
+  c: 4, // closed: narrower than any hull
+  1: (hullWidth(1) + hullWidth(2)) / 2, // ~21.2
+  2: (hullWidth(2) + hullWidth(3)) / 2, // ~23.4
+  3: (hullWidth(3) + hullWidth(4)) / 2  // ~25.6
+};
+// Gap sequence along each wall arm, starting at the shore. Each arm's
+// length falls out of its pattern: outer corner ~(1053, 640) and inner
+// corner ~(698, 287) from the lake corner.
+const GARDEN_OUTER_H = 'ccc1cc2ccc1ccc3cc'; // along the shore-parallel edge facing the lake
+const GARDEN_OUTER_V = 'c1ccc2cc1c';
+const GARDEN_INNER_H = 'cc1ccc3cc1c';
+const GARDEN_INNER_V = 'c1c2';
+// A few loose boulders inside, for looks/cover (in garden-local px from the corner).
+const GARDEN_DECOR = [
+  { u: 180, v: 120 }, { u: 430, v: 200 }, { u: 560, v: 90 },   // inner area
+  { u: 300, v: 470 }, { u: 620, v: 520 }, { u: 880, v: 200 }, { u: 870, v: 470 } // between the walls
+];
+
+// Boulder centers along one wall arm, from the shore outward.
+function gardenArm(pattern) {
+  const out = [GARDEN_ROCK_RADIUS]; // first boulder touches the shore, so there's no gap there
+  for (const code of pattern) out.push(out[out.length - 1] + 2 * GARDEN_ROCK_RADIUS + GARDEN_GAPS[code]);
+  return out;
+}
+
+// Every garden boulder in world space, plus each garden's bounding box
+// (used to keep boat spawns out). Deterministic, so every player builds
+// the identical gardens with no syncing.
+function buildRockGardens() {
+  const local = [];
+  const addWall = (hPattern, vPattern) => {
+    const hs = gardenArm(hPattern), vs = gardenArm(vPattern);
+    const cornerU = hs[hs.length - 1], cornerV = vs[vs.length - 1];
+    hs.forEach((u) => local.push({ u, v: cornerV }));                 // includes the corner boulder
+    vs.slice(0, -1).forEach((v) => local.push({ u: cornerU, v }));    // corner already added above
+    return { cornerU, cornerV };
+  };
+  const outer = addWall(GARDEN_OUTER_H, GARDEN_OUTER_V);
+  addWall(GARDEN_INNER_H, GARDEN_INNER_V);
+  GARDEN_DECOR.forEach((d) => local.push(d));
+
+  const extentU = outer.cornerU + GARDEN_ROCK_RADIUS, extentV = outer.cornerV + GARDEN_ROCK_RADIUS;
+  const rocks = [];
+  for (const { u, v } of local) {
+    rocks.push({ x: WATER_LEFT + u, y: WATER_TOP + v });       // top-left
+    rocks.push({ x: WATER_RIGHT - u, y: WATER_BOTTOM - v });   // bottom-right, mirrored
+  }
+  const bounds = [
+    { left: WATER_LEFT, top: WATER_TOP, right: WATER_LEFT + extentU, bottom: WATER_TOP + extentV },
+    { left: WATER_RIGHT - extentU, top: WATER_BOTTOM - extentV, right: WATER_RIGHT, bottom: WATER_BOTTOM }
+  ];
+  return { rocks, bounds };
+}
+const ROCK_GARDENS = buildRockGardens();
+const GARDEN_EPSILON = 0.01; // px of overlap ignored, so a boat resting exactly on a boulder's edge counts as clear
 const UPGRADE_BUTTON_W = Math.round(84 * TOUCH_UI_SCALE);
 const UPGRADE_BUTTON_H = Math.round(68 * TOUCH_UI_SCALE);
 const UPGRADE_BUTTON_GAP = Math.round(8 * TOUCH_UI_SCALE);
@@ -966,6 +1052,15 @@ class MainScene extends Phaser.Scene {
       return rock;
     });
 
+    // Rock garden boulders — plain images, not physics bodies; the boat is
+    // kept out of them by resolveGardenCollisions(). See ROCK_GARDENS.
+    for (const { x, y } of ROCK_GARDENS.rocks) {
+      this.add.image(x, y, 'rockTexture')
+        .setScale(WORLD_OBJECT_SCALE * GARDEN_ROCK_RADIUS / ROCK_RADIUS)
+        .setTint(GARDEN_ROCK_TINT)
+        .setRotation(((x * 7 + y * 13) % 360) * Math.PI / 180); // deterministic variety so the walls don't look stamped
+    }
+
     // Driftwood — see DRIFTWOOD_CONFIGS/updateDriftwood() for the
     // deterministic wall-clock movement that keeps it synced across
     // players for free. The Matter body is static (like the rocks
@@ -1257,7 +1352,11 @@ class MainScene extends Phaser.Scene {
       const nearLane = DRIFTWOOD_CONFIGS.some((d) => (d.axis === 'x'
         ? Math.abs(y - (WATER_TOP + d.cross * LAKE_H))
         : Math.abs(x - (WATER_LEFT + d.cross * LAKE_W))) < laneClearance);
-      if (!nearRock && !nearLane) return { x, y };
+      // Rock gardens are skipped entirely — spawning inside one would
+      // drop a new boat behind walls it may never have chosen to enter.
+      const gm = HITBOX_W / 2 + SPAWN_CLEARANCE;
+      const inGarden = ROCK_GARDENS.bounds.some((b) => x > b.left - gm && x < b.right + gm && y > b.top - gm && y < b.bottom + gm);
+      if (!nearRock && !nearLane && !inGarden) return { x, y };
     }
     return { x: WATER_LEFT + SPAWN_SHORE_MARGIN, y: WATER_BOTTOM - SPAWN_SHORE_MARGIN };
   }
@@ -1642,6 +1741,7 @@ class MainScene extends Phaser.Scene {
     // this.boatSpeed describes; without this the boat would rocket across
     // the screen almost instantly.
     this.boat.setVelocity(vx / 60, vy / 60);
+    this.resolveGardenCollisions();
 
     if (this.showHitbox) {
       // Draw the body's actual vertices — Matter keeps these updated
@@ -1657,6 +1757,10 @@ class MainScene extends Phaser.Scene {
       }
       this.hitboxGraphics.closePath();
       this.hitboxGraphics.strokePath();
+      // The circle rock-garden boulders actually test against (see
+      // resolveGardenCollisions()), in a different color.
+      this.hitboxGraphics.lineStyle(1, 0x66ffcc, 1);
+      this.hitboxGraphics.strokeCircle(this.boat.x, this.boat.y, hullWidth(this.hullLevel) / 2);
     }
 
     this.drawHealthBar();
@@ -2295,6 +2399,14 @@ class MainScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(DEPTH_TOUCH_UI);
 
+    // Rock gardens as faint dots in the static layer, so players can find
+    // the refuges. They never move, so drawing them once here is enough.
+    const gardenDots = this.add.graphics().setScrollFactor(0).setDepth(DEPTH_TOUCH_UI);
+    gardenDots.fillStyle(GARDEN_ROCK_TINT, 0.7);
+    for (const { x, y } of ROCK_GARDENS.rocks) {
+      gardenDots.fillCircle(this.minimapX + (x / WORLD_WIDTH) * minimapW, this.minimapY + (y / WORLD_HEIGHT) * minimapH, 1);
+    }
+
     this.minimapDots = this.add.graphics().setScrollFactor(0).setDepth(DEPTH_TOUCH_UI + 1);
   }
 
@@ -2335,6 +2447,64 @@ class MainScene extends Phaser.Scene {
   applyHullSize() {
     this.boat.setScale(WORLD_OBJECT_SCALE * hullScale(this.hullLevel));
     this.boat.setFixedRotation();
+  }
+
+  // Keeps the boat out of rock-garden boulders, treating it as a circle
+  // hullWidth() across (see ROCK_GARDENS for why not Matter's rectangle).
+  // Equivalently: the boat's center must stay outside a circle of radius
+  // GARDEN_ROCK_RADIUS + hull radius around every boulder. Runs every
+  // frame right after Matter's step:
+  // - inside one such circle: push straight out (slides along the rock);
+  // - inside two at once (a gap too narrow for this hull, or the seam
+  //   between two touching boulders): move to the nearer point where
+  //   the two circles cross — the mouth of the gap. Pushing out of each
+  //   boulder in turn instead mostly shoves the boat sideways, and it
+  //   was measured creeping through gaps one hull level too narrow;
+  // - still overlapping anything after that (a three-boulder pocket):
+  //   fall back to the last position that was clear.
+  // setPosition() moves the Matter body's previous position too, so
+  // none of this adds velocity.
+  resolveGardenCollisions() {
+    if (this.gameOver) return;
+    const minDist = GARDEN_ROCK_RADIUS + hullWidth(this.hullLevel) / 2;
+    const nearSq = (minDist + 60) * (minDist + 60); // cheap pre-filter: only boulders close enough to matter
+    const near = ROCK_GARDENS.rocks.filter((rock) => {
+      const dx = this.boat.x - rock.x, dy = this.boat.y - rock.y;
+      return dx * dx + dy * dy < nearSq;
+    });
+    if (near.length === 0) { this.lastGardenSafePos = null; return; }
+
+    const overlapping = (px, py) => near
+      .map((rock) => ({ rock, d: Math.hypot(px - rock.x, py - rock.y) }))
+      .filter((o) => o.d < minDist - GARDEN_EPSILON)
+      .sort((a, b) => a.d - b.d);
+
+    let x = this.boat.x, y = this.boat.y;
+    let hits = overlapping(x, y);
+    if (hits.length === 1) {
+      const { rock, d } = hits[0];
+      if (d > 0) {
+        x = rock.x + ((x - rock.x) / d) * minDist;
+        y = rock.y + ((y - rock.y) / d) * minDist;
+      }
+      hits = overlapping(x, y);
+    }
+    if (hits.length >= 2) {
+      const a = hits[0].rock, b = hits[1].rock;
+      const D = Math.hypot(b.x - a.x, b.y - a.y);
+      const h = Math.sqrt(Math.max(0, minDist * minDist - (D / 2) * (D / 2)));
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const px = -(b.y - a.y) / D, py = (b.x - a.x) / D; // unit perpendicular to the a-b line
+      const p1 = { x: mx + px * h, y: my + py * h }, p2 = { x: mx - px * h, y: my - py * h };
+      const pick = Math.hypot(p1.x - x, p1.y - y) <= Math.hypot(p2.x - x, p2.y - y) ? p1 : p2;
+      x = pick.x; y = pick.y;
+      hits = overlapping(x, y);
+    }
+    if (hits.length > 0 && this.lastGardenSafePos) {
+      x = this.lastGardenSafePos.x; y = this.lastGardenSafePos.y;
+    }
+    if (x !== this.boat.x || y !== this.boat.y) this.boat.setPosition(x, y);
+    if (overlapping(x, y).length === 0) this.lastGardenSafePos = { x, y };
   }
 
   drawHealthBar() {

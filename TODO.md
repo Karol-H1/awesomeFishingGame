@@ -1161,10 +1161,30 @@
       20/25/30/35/40/45 damage against max health 100/125/.../225
       (20% every time).
 
-## Next: rock garden
-- [ ] A rock garden somewhere on the map with gaps only small (low hull
-      level) boats can fit through — a refuge from big boats. Requested
-      as the follow-up to the Hull upgrade.
+## Done (v45)
+- [x] Rock gardens in the top-left and bottom-right corners (mirrored):
+      an L-shaped outer wall and an inner wall ~350px further in, with
+      gap tiers fitting hull level 0-1 (most), 0-2 (a few), 0-3 (one
+      per wall), and nothing for 4+. Inner area is deeper than max hook
+      range (275) from outside. Mossy tint, harmless, shown on the
+      minimap, excluded from spawns. Normal rock at (0.20, 0.18) removed
+      since it sat inside the top-left garden.
+- [x] Custom circle-vs-boulder collision (`resolveGardenCollisions()`)
+      instead of Matter, after measuring Matter's behavior: through a
+      test gap, Matter let boats 2-3px too wide squeeze through, and the
+      rectangular hitbox at any angle blocked even level 0 from gaps it
+      should fit. A first version of the custom check (push out of each
+      boulder in turn) still let every level through gaps one tier too
+      narrow; snapping to the two circles' intersection point fixed it.
+- [x] Verified: 420 randomized drives (every level, both corners, both
+      walls, approach angles up to 70° off straight, random sideways
+      offsets) — every crossing went through a gap its level is allowed
+      in; levels 0-1 used all three tiers, level 2 only tiers 2-3, level
+      3 only tier 3, levels 4-5 never got in. Straight-on, each tier
+      admits exactly its intended levels. Every driftwood lane is at
+      least 130px from both gardens; 3000 spawn picks never landed in
+      one. Screenshots show both walls in game and both gardens on the
+      minimap at 667x375.
 
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
