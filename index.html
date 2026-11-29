@@ -412,8 +412,10 @@ function hullWidth(level) { return HITBOX_H * hullScale(level); } // 18, 20.2, 2
 
 // Rock gardens — a refuge for small boats in two opposite corners of the
 // lake (top-left and bottom-right, a 180° mirror of each other). Each is
-// an L-shaped outer wall of boulders facing the open lake, then a second
-// L-shaped inner wall ~350px further in, with gaps of different widths:
+// circular, centered on its lake corner: a curved outer wall of boulders
+// sweeping from one shore to the other, then a second curved wall closer
+// in, like ripples around the corner's lighthouse. Gaps of different
+// widths in each wall:
 //   tier 1 gaps fit hull level 0-1 (most gaps)
 //   tier 2 gaps fit level 0-2 (a few)
 //   tier 3 gaps fit level 0-3 (one per wall: "squeeze through very few")
@@ -432,63 +434,97 @@ function hullWidth(level) { return HITBOX_H * hullScale(level); } // 18, 20.2, 2
 // Garden boulders deal damage like normal rocks (see the end of
 // resolveGardenCollisions() for why they're not harmless).
 //
-// The outer wall's far edge stays clear of every driftwood lane: in the
-// top-left, its lowest boulder edge is 130px from the nearest log's
-// edge (lane at y fraction 0.30); every lane is at least that far from
-// both gardens (measured).
-const GARDEN_ROCK_RADIUS = 26; // rockTexture (ROCK_RADIUS 20) drawn at 1.3x
+// The outer wall's far edge (radius 706 from the corner) stays 90px clear
+// of the nearest driftwood lane (top-left, y fraction 0.30); every other
+// lane is further away. The inner area (inside the inner wall, radius
+// < 334) is out of reach of a max-range hook (275) cast from anywhere
+// outside the outer wall (radius > ~715).
+const GARDEN_ROCK_RADIUS = 26;
+// Three boulder looks (different flowers), mixed along the walls.
+const GARDEN_ROCK_TEXTURES = ['gardenRockTexture', 'gardenRock2Texture', 'gardenRock3Texture'];
 const GARDEN_ROCK_TINT = 0xa9b79f; // mossy gray-green for the gardens' minimap dots (the boulders' own color is in gardenRockTexture)
 const GARDEN_GAPS = {
-  c: 4, // closed: narrower than any hull
   1: (hullWidth(1) + hullWidth(2)) / 2, // ~21.2
   2: (hullWidth(2) + hullWidth(3)) / 2, // ~23.4
   3: (hullWidth(3) + hullWidth(4)) / 2  // ~25.6
 };
-// Gap sequence along each wall arm, starting at the shore. Each arm's
-// length falls out of its pattern: outer corner ~(1053, 640) and inner
-// corner ~(698, 287) from the lake corner.
-const GARDEN_OUTER_H = 'ccc1cc2ccc1ccc3cc'; // along the shore-parallel edge facing the lake
-const GARDEN_OUTER_V = 'c1ccc2cc1c';
-const GARDEN_INNER_H = 'cc1ccc3cc1c';
-const GARDEN_INNER_V = 'c1c2';
-// A few loose boulders inside, for looks/cover (in garden-local px from the corner).
+// Closed spots between boulders: whatever spacing fills each wall exactly,
+// as close to GARDEN_CLOSED_TARGET as fits, never wider than
+// GARDEN_CLOSED_MAX (well under a level-0 hull, 18) and allowed to be
+// negative (boulders overlapping).
+const GARDEN_CLOSED_TARGET = 3;
+const GARDEN_CLOSED_MIN = -12;
+const GARDEN_CLOSED_MAX = 8;
+// Each wall: its radius from the lake corner and its gap tiers in order
+// from the top/bottom shore round to the side shore. Closed gaps are
+// spread around and between them (see gardenWall()).
+const GARDEN_WALLS = [
+  { radius: 680, tiers: ['1', '2', '1', '3', '1', '2', '1'] }, // outer
+  { radius: 360, tiers: ['1', '2', '3', '1', '1'] }             // inner
+];
+// A few loose boulders inside, for looks/cover: polar (radius, degrees)
+// from the lake corner, kept well clear of both walls.
 const GARDEN_DECOR = [
-  { u: 180, v: 120 }, { u: 430, v: 200 }, { u: 560, v: 90 },   // inner area
-  { u: 300, v: 470 }, { u: 620, v: 520 }, { u: 880, v: 200 }, { u: 870, v: 470 } // between the walls
+  { r: 520, deg: 18 }, { r: 520, deg: 50 }, { r: 520, deg: 80 }, // between the walls
+  { r: 240, deg: 30 }, { r: 240, deg: 65 }                       // inner area
 ];
 
-// Boulder centers along one wall arm, from the shore outward.
-function gardenArm(pattern) {
-  const out = [GARDEN_ROCK_RADIUS]; // first boulder touches the shore, so there's no gap there
-  for (const code of pattern) out.push(out[out.length - 1] + 2 * GARDEN_ROCK_RADIUS + GARDEN_GAPS[code]);
-  return out;
+// Boulder centers along one curved wall, in garden-local px from the lake
+// corner (u along the top/bottom shore, v along the side shore). The first
+// and last boulders touch the two shores, so there's no gap at either end.
+// Adjacent boulders are spaced by the straight-line edge gap between them
+// (what a boat actually has to fit through), converted to an angle.
+function gardenWall({ radius, tiers }) {
+  const R = GARDEN_ROCK_RADIUS;
+  const stepFor = (gap) => 2 * Math.asin((2 * R + gap) / (2 * radius));
+  const theta0 = Math.asin(R / radius), theta1 = Math.PI / 2 - theta0;
+  const freeAngle = (theta1 - theta0) - tiers.reduce((sum, code) => sum + stepFor(GARDEN_GAPS[code]), 0);
+  let best = null;
+  for (let n = 1; n < 100; n++) {
+    const step = freeAngle / n;
+    const gap = 2 * radius * Math.sin(step / 2) - 2 * R;
+    if (gap < GARDEN_CLOSED_MIN || gap > GARDEN_CLOSED_MAX) continue;
+    if (!best || Math.abs(gap - GARDEN_CLOSED_TARGET) < Math.abs(best.gap - GARDEN_CLOSED_TARGET)) best = { n, step, gap };
+  }
+  // Closed gaps go into the slots around/between the tier gaps, filling
+  // from both ends inward so openings aren't bunched at one shore.
+  const slots = new Array(tiers.length + 1).fill(0);
+  const order = [];
+  for (let i = 0, j = slots.length - 1; i <= j; i++, j--) { order.push(i); if (j !== i) order.push(j); }
+  for (let k = 0; k < best.n; k++) slots[order[k % order.length]]++;
+  const steps = [];
+  slots.forEach((count, i) => {
+    for (let k = 0; k < count; k++) steps.push(best.step);
+    if (i < tiers.length) steps.push(stepFor(GARDEN_GAPS[tiers[i]]));
+  });
+  let theta = theta0;
+  const points = [{ u: radius * Math.cos(theta), v: radius * Math.sin(theta) }];
+  for (const step of steps) {
+    theta += step;
+    points.push({ u: radius * Math.cos(theta), v: radius * Math.sin(theta) });
+  }
+  return points;
 }
 
-// Every garden boulder in world space, plus each garden's bounding box
-// (used to keep boat spawns out). Deterministic, so every player builds
-// the identical gardens with no syncing.
+// Every garden boulder in world space (with which look it uses), plus
+// each garden's bounding box (used to keep boat spawns out).
+// Deterministic, so every player builds the identical gardens with no
+// syncing.
 function buildRockGardens() {
   const local = [];
-  const addWall = (hPattern, vPattern) => {
-    const hs = gardenArm(hPattern), vs = gardenArm(vPattern);
-    const cornerU = hs[hs.length - 1], cornerV = vs[vs.length - 1];
-    hs.forEach((u) => local.push({ u, v: cornerV }));                 // includes the corner boulder
-    vs.slice(0, -1).forEach((v) => local.push({ u: cornerU, v }));    // corner already added above
-    return { cornerU, cornerV };
-  };
-  const outer = addWall(GARDEN_OUTER_H, GARDEN_OUTER_V);
-  addWall(GARDEN_INNER_H, GARDEN_INNER_V);
-  GARDEN_DECOR.forEach((d) => local.push(d));
+  GARDEN_WALLS.forEach((wall) => gardenWall(wall).forEach((pt) => local.push(pt)));
+  GARDEN_DECOR.forEach(({ r, deg }) => local.push({ u: r * Math.cos(deg * Math.PI / 180), v: r * Math.sin(deg * Math.PI / 180) }));
 
-  const extentU = outer.cornerU + GARDEN_ROCK_RADIUS, extentV = outer.cornerV + GARDEN_ROCK_RADIUS;
+  const extent = GARDEN_WALLS[0].radius + GARDEN_ROCK_RADIUS;
   const rocks = [];
-  for (const { u, v } of local) {
-    rocks.push({ x: WATER_LEFT + u, y: WATER_TOP + v });       // top-left
-    rocks.push({ x: WATER_RIGHT - u, y: WATER_BOTTOM - v });   // bottom-right, mirrored
-  }
+  local.forEach(({ u, v }, i) => {
+    const variant = i % GARDEN_ROCK_TEXTURES.length; // mix the flower varieties along the walls
+    rocks.push({ x: WATER_LEFT + u, y: WATER_TOP + v, variant });       // top-left
+    rocks.push({ x: WATER_RIGHT - u, y: WATER_BOTTOM - v, variant });   // bottom-right, mirrored
+  });
   const bounds = [
-    { left: WATER_LEFT, top: WATER_TOP, right: WATER_LEFT + extentU, bottom: WATER_TOP + extentV },
-    { left: WATER_RIGHT - extentU, top: WATER_BOTTOM - extentV, right: WATER_RIGHT, bottom: WATER_BOTTOM }
+    { left: WATER_LEFT, top: WATER_TOP, right: WATER_LEFT + extent, bottom: WATER_TOP + extent },
+    { left: WATER_RIGHT - extent, top: WATER_BOTTOM - extent, right: WATER_RIGHT, bottom: WATER_BOTTOM }
   ];
   return { rocks, bounds };
 }
@@ -734,7 +770,9 @@ const TEXTURE_SPECS = [
   { key: 'fishCatfishTexture', ...fishKindSize('catfish'), file: 'assets/textures/fish-catfish.svg' },
   { key: 'sharkTexture', w: SHARK_TEX_W, h: SHARK_TEX_H, file: 'assets/textures/shark.svg' },
   { key: 'rockTexture', w: ROCK_RADIUS * 2, h: ROCK_RADIUS * 2, file: 'assets/textures/rock.svg' },
-  { key: 'gardenRockTexture', w: GARDEN_ROCK_RADIUS * 2, h: GARDEN_ROCK_RADIUS * 2, file: null },
+  { key: 'gardenRockTexture', w: GARDEN_ROCK_RADIUS * 2, h: GARDEN_ROCK_RADIUS * 2, file: 'assets/textures/garden-rock-1.svg' },
+  { key: 'gardenRock2Texture', w: GARDEN_ROCK_RADIUS * 2, h: GARDEN_ROCK_RADIUS * 2, file: 'assets/textures/garden-rock-2.svg' },
+  { key: 'gardenRock3Texture', w: GARDEN_ROCK_RADIUS * 2, h: GARDEN_ROCK_RADIUS * 2, file: 'assets/textures/garden-rock-3.svg' },
   { key: 'driftwoodTexture', w: DRIFTWOOD_LEN, h: DRIFTWOOD_WIDTH, file: 'assets/textures/driftwood.svg' },
   { key: 'hookTexture', w: HOOK_TEX_SIZE, h: HOOK_TEX_SIZE, file: 'assets/textures/hook.svg' },
   { key: 'hookTrebleTexture', w: 22, h: 14, file: 'assets/textures/hook-treble.svg' },
@@ -1169,7 +1207,9 @@ class MainScene extends Phaser.Scene {
     this.createCanoeTexture('boatTier2EmptyTexture', 0xe9edf0, 0x2f5f8f, 0x9aa9b5); // same, no file = no visible difference
     this.createGearFallbackTextures();
     this.createRockTexture('rockTexture', ROCK_RADIUS, { fill: 0x8a8a8a, edge: 0x5f5f5f, dark: 0x6f6f6f, light: 0xa8a8a8 });
-    this.createRockTexture('gardenRockTexture', GARDEN_ROCK_RADIUS, { fill: 0x5b6356, edge: 0x3f443b, dark: 0x495045, light: 0x6f7869 }); // mossy
+    for (const key of GARDEN_ROCK_TEXTURES) {
+      this.createRockTexture(key, GARDEN_ROCK_RADIUS, { fill: 0x5b6356, edge: 0x3f443b, dark: 0x495045, light: 0x6f7869 }); // mossy fallback
+    }
     this.createDriftwoodTexture();
     this.createSunkTexture();
     this.createHookTexture();
@@ -1281,8 +1321,8 @@ class MainScene extends Phaser.Scene {
 
     // Rock garden boulders — plain images, not physics bodies; the boat is
     // kept out of them by resolveGardenCollisions(). See ROCK_GARDENS.
-    for (const { x, y } of ROCK_GARDENS.rocks) {
-      this.add.image(x, y, 'gardenRockTexture')
+    for (const { x, y, variant } of ROCK_GARDENS.rocks) {
+      this.add.image(x, y, GARDEN_ROCK_TEXTURES[variant])
         .setScale(WORLD_OBJECT_SCALE)
         .setRotation(((x * 7 + y * 13) % 360) * Math.PI / 180); // deterministic variety so the walls don't look stamped
     }

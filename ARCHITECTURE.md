@@ -383,13 +383,22 @@ the sprite toward those targets every frame instead:
   every player gets the same strip.
 
 ## Rock gardens
-- Layout is data, not randomness: `GARDEN_OUTER_H/V` and
-  `GARDEN_INNER_H/V` are strings of gap codes (`c` closed, `1`/`2`/`3`
-  tiers) read from the shore outward; `gardenArm()` turns one into
-  boulder positions and `buildRockGardens()` assembles both L-shaped
-  walls plus `GARDEN_DECOR`, mirrored into the two corners. Computed
-  once at load as `ROCK_GARDENS` (`rocks`, and `bounds` for spawn
-  exclusion). Everyone builds the identical gardens, nothing synced.
+- Layout is data, not randomness: `GARDEN_WALLS` lists each wall's
+  radius from the lake corner (680 outer, 360 inner) and its gap tiers
+  in order. `gardenWall()` places boulders on that quarter circle from
+  one shore to the other (the first and last touch the shores): tier
+  gaps use the exact `GARDEN_GAPS` width as the straight-line edge gap
+  between neighbors (converted to an angle with asin), and the leftover
+  arc is split into closed gaps, choosing the count whose gap is
+  closest to `GARDEN_CLOSED_TARGET` within -12..8 px (negative =
+  overlapping boulders; anything under 18 blocks every hull). Currently
+  2.9 px on the outer wall, -5.3 on the inner. Closed gaps are spread
+  into the slots around/between the tiers from both ends inward.
+  `buildRockGardens()` adds `GARDEN_DECOR` (polar), assigns each boulder
+  one of `GARDEN_ROCK_TEXTURES` (index mod 3), and mirrors everything
+  into the two corners. Computed once at load as `ROCK_GARDENS`
+  (`rocks`, and square `bounds` for spawn exclusion). Everyone builds
+  the identical gardens, nothing synced.
 - `GARDEN_GAPS` tiers are midpoints between `hullWidth()` of adjacent
   levels, so retuning hull scaling keeps the tiers meaning the same
   thing. Changing a pattern changes that arm's length — re-check the
