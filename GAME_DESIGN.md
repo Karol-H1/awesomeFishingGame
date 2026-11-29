@@ -280,20 +280,27 @@ the boat contained.
   label — the icon alone identifies the upgrade), and dims when it
   can't currently be bought (not enough fish, or — for Repair
   specifically — the boat is already at full health).
-- Current upgrades:
+- **Rising prices:** every purchase of a permanent upgrade (Boat
+  Speed, Hook Range, Hook Speed) raises that upgrade's own price by 2
+  fish (5, 7, 9, 11...), so stacking one upgrade gets steadily harder.
+  Added once fish kinds pushed the average catch to ~1.8 fish and flat
+  prices made upgrades come too fast. Repair stays at a flat 3: it's a
+  heal, not a permanent boost. Prices reset on restart, along with the
+  upgrades themselves. A maxed-out upgrade shows "Max" instead of a price.
+- Current upgrades (starting prices):
   - **Repair** (3 fish): restores the boat to full health. Only
     purchasable when damaged.
-  - **Boat Speed** (5 fish): permanently raises boat speed by 15px/sec.
-    Repeatable, no cap.
-  - **Hook Range** (5 fish): permanently raises the hook's max cast
+  - **Boat Speed** (5 fish, +2 each time): permanently raises boat
+    speed by 15px/sec. Repeatable, no cap.
+  - **Hook Range** (5 fish, +2 each time): permanently raises the hook's max cast
     range by 25px; the faint range circle grows to match immediately,
     and the camera eases out slightly to keep it on screen (see Camera
     and minimap below). Capped at 6 purchases — past that, even the
     camera's maximum zoom-out can't keep the circle fully on screen, so
     the shop stops offering it rather than let the circle start clipping
     again.
-  - **Hook Speed** (5 fish): permanently raises hook cast/return speed
-    by 50px/sec. Repeatable, no cap.
+  - **Hook Speed** (5 fish, +2 each time): permanently raises hook
+    cast/return speed by 50px/sec. Repeatable, no cap.
 - The row is right-aligned and lays itself out from however many
   upgrades are defined, so adding more later doesn't need repositioning.
 - Clicking anywhere in the top HUD strip (not just on a button) never

@@ -1092,8 +1092,22 @@
       At push time the lake held 195 pre-kind fish (all bass) and 1
       shark; new kinds fill in as those get caught and replaced.
 - Economy note: the average catch is now worth ~1.8 instead of 1, so
-      upgrades come roughly twice as fast. Raise upgrade costs if that
-      feels too generous.
+      upgrades came roughly twice as fast (confirmed on a real phone) —
+      fixed in v41.
+- [x] Real-phone test: minnows feel great. Catfish and bass are too
+      similar-looking — revisit when doing real textures (see below).
+
+## Done (v41)
+- [x] Rising upgrade prices: each purchase of Boat Speed, Hook Range,
+      or Hook Speed raises that upgrade's own price by
+      `UPGRADE_COST_INCREASE` (2), so 5, 7, 9, 11... Repair stays flat
+      at 3 (a heal, not a permanent boost). Prices reset on restart
+      since the shop defs are rebuilt in `create()`. Hook Range shows
+      "Max" once capped instead of a price it can't use.
+- [x] Verified: Boat Speed charged 5/7/9; Hook Range charged
+      5/7/9/11/13/15, then showed "Max" and refused a 7th; Repair
+      charged 3 both times; with 6 fish Hook Speed bought once (5) then
+      dimmed at its new 7 price; restart reset every price to its start.
 
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
@@ -1115,7 +1129,9 @@
 - [ ] Playtest v16 (spacebar) and v17 (mobile controls) on a real
       touch device — neither has had a genuine touch-input playtest yet
 - [ ] More upgrades beyond the current four
-- [ ] Replace procedural graphics with real hand-drawn/pixel art
+- [ ] Replace procedural graphics with real hand-drawn/pixel art —
+      include distinct fish textures: catfish and bass read too similar
+      underwater (only size differs), reported after v40's phone test
 - [ ] Add a subtle bobbing/rocking animation to the canoe while idle
 - [ ] Add paddle-splash particle effect when moving
 - [ ] Add ambient sound (water, birds) and a paddle sound, plus a

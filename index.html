@@ -313,6 +313,14 @@ const UPGRADE_RANGE_INCREMENT = 25;
 const UPGRADE_RANGE_MAX_PURCHASES = 6; // beyond this, MIN_RANGE_ZOOM's floor can no longer keep the circle fully on screen
 const UPGRADE_HOOK_SPEED_COST = 5;
 const UPGRADE_HOOK_SPEED_INCREMENT = 50;
+// Each purchase of a permanent upgrade (Boat Speed, Hook Range, Hook
+// Speed) raises that upgrade's own price by this much, so upgrades get
+// steadily harder to stack. Added when fish kinds made the average catch
+// worth ~1.8 instead of 1 and flat prices came too fast. Repair stays
+// flat: it's a one-off heal, not a permanent boost, and escalating it
+// would mostly punish players who are already losing. Prices reset on
+// restart along with the upgrades themselves (defs are rebuilt in create()).
+const UPGRADE_COST_INCREASE = 2;
 const UPGRADE_BUTTON_W = Math.round(84 * TOUCH_UI_SCALE);
 const UPGRADE_BUTTON_H = Math.round(68 * TOUCH_UI_SCALE);
 const UPGRADE_BUTTON_GAP = Math.round(8 * TOUCH_UI_SCALE);
@@ -2086,6 +2094,7 @@ class MainScene extends Phaser.Scene {
         label: 'Repair',
         icon: 'iconRepairTexture',
         cost: UPGRADE_REPAIR_COST,
+        costIncrease: 0, // flat — see UPGRADE_COST_INCREASE
         isAvailable: () => this.boat.health < MAX_HEALTH,
         apply: () => { this.boat.health = MAX_HEALTH; }
       },
@@ -2093,6 +2102,7 @@ class MainScene extends Phaser.Scene {
         label: 'Boat Speed',
         icon: 'iconSpeedTexture',
         cost: UPGRADE_SPEED_COST,
+        costIncrease: UPGRADE_COST_INCREASE,
         isAvailable: () => true,
         apply: () => { this.boatSpeed += UPGRADE_SPEED_INCREMENT; }
       },
@@ -2100,6 +2110,8 @@ class MainScene extends Phaser.Scene {
         label: 'Hook Range',
         icon: 'iconRangeTexture',
         cost: UPGRADE_RANGE_COST,
+        costIncrease: UPGRADE_COST_INCREASE,
+        isMaxed: () => this.hookRangeUpgrades >= UPGRADE_RANGE_MAX_PURCHASES,
         // Capped, unlike the other repeatable upgrades — updateRangeZoom()'s
         // MIN_RANGE_ZOOM floor stops the camera from zooming out forever,
         // so past a certain range the circle starts running off the edge
@@ -2117,6 +2129,7 @@ class MainScene extends Phaser.Scene {
         label: 'Hook Speed',
         icon: 'iconHookSpeedTexture',
         cost: UPGRADE_HOOK_SPEED_COST,
+        costIncrease: UPGRADE_COST_INCREASE,
         isAvailable: () => true,
         apply: () => { this.hookSpeed += UPGRADE_HOOK_SPEED_INCREMENT; }
       }
@@ -2185,6 +2198,11 @@ class MainScene extends Phaser.Scene {
       button.box.setAlpha(alpha);
       button.icon.setAlpha(alpha);
       button.costText.setAlpha(alpha);
+      // Prices change after every purchase (see UPGRADE_COST_INCREASE),
+      // and a capped upgrade shows "Max" instead of a price it can't use.
+      const maxed = button.def.isMaxed && button.def.isMaxed();
+      const label = maxed ? 'Max' : button.def.cost + ' fish';
+      if (button.costText.text !== label) button.costText.setText(label);
     }
   }
 
@@ -2195,6 +2213,7 @@ class MainScene extends Phaser.Scene {
     this.fishCount -= def.cost;
     this.fishHudText.setText('Fish: ' + this.fishCount);
     def.apply();
+    def.cost += def.costIncrease;
     this.refreshUpgradeButtons();
   }
 
