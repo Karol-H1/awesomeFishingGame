@@ -1,0 +1,32 @@
+<!-- Triple hook (sailing skiff, hull levels 2-3), seen from above, pointing right: the eye ties to
+     the line on the left, three barbed hooks fan out on the right, with a glittery red-and-gold
+     feather tuft on the shank. Drawn at 8x (176x112) of the game's 22x14. The game rotates it
+     along the line; its origin sits on the hook cluster. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="112" viewBox="0 0 176 112">
+  <g stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <!-- feather tuft -->
+    <path d="M52 56 Q34 28 14 30 Q32 44 40 56 Q32 68 14 82 Q34 84 52 56 Z" fill="#e8382d" stroke="#5a1410" stroke-width="4"/>
+    <path d="M50 56 Q36 40 24 40 M50 56 Q36 72 24 72" stroke="#ffd23f" stroke-width="4"/>
+    <!-- shank -->
+    <path d="M40 56 L118 56" stroke="#1d242c" stroke-width="15"/>
+    <path d="M40 56 L118 56" stroke="#d3dde6" stroke-width="8"/>
+    <!-- gold eye -->
+    <circle cx="32" cy="56" r="11" stroke="#3a2a10" stroke-width="12"/>
+    <circle cx="32" cy="56" r="11" stroke="#ffcc3d" stroke-width="6"/>
+    <!-- three hooks: up, down, forward -->
+    <g stroke="#1d242c" stroke-width="14">
+      <path d="M116 56 Q140 50 146 26 Q148 10 132 12 Q122 14 124 26"/>
+      <path d="M116 56 Q140 62 146 86 Q148 102 132 100 Q122 98 124 86"/>
+      <path d="M116 56 L156 56 Q170 56 168 70 Q164 80 154 74"/>
+    </g>
+    <g stroke="#d3dde6" stroke-width="7">
+      <path d="M116 56 Q140 50 146 26 Q148 10 132 12 Q122 14 124 26"/>
+      <path d="M116 56 Q140 62 146 86 Q148 102 132 100 Q122 98 124 86"/>
+      <path d="M116 56 L156 56 Q170 56 168 70 Q164 80 154 74"/>
+    </g>
+    <!-- barbs -->
+    <path d="M124 26 L132 22 M124 86 L132 90 M154 74 L152 66" stroke="#d3dde6" stroke-width="6"/>
+    <!-- shine -->
+    <path d="M60 52 L100 52" stroke="#ffffff" stroke-width="3" opacity="0.8"/>
+  </g>
+</svg>

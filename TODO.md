@@ -1307,6 +1307,24 @@
       bobber with a splash ring and a taut line; the hook-button icon
       was enlarged after the first look showed it too small.
 
+## Done (v53)
+- [x] Different fishing gear per boat design (requested): bobber for the
+      rowboat, triple hook (`hook-treble.svg`) for the skiff, and a
+      working harpoon (`hook-harpoon.svg`) for the warship, fired from
+      its bow launcher on a heavier tan rope. The warship shows an empty
+      launcher (`boat-tier2-empty.svg`) while the harpoon is out.
+      Rotating gear points along the line; catches sit on the gear's
+      point (on the harpoon's tip). Remote boats show the same from
+      their synced hull level and hookOut, and the phone hook button's
+      icon follows the current gear. See `HOOK_GEAR`.
+- [x] Verified at 667x375 with touch: level 2 cast the triple hook
+      (rotated along the line) with the button icon switched to it;
+      level 4 fired the harpoon, the boat swapped to the empty launcher
+      while it was out and back to loaded after; a caught catfish sat
+      exactly on the harpoon's point (0px off); a remote level-5 warship
+      with hookOut showed an empty launcher and a rotated harpoon on a
+      rope. No console errors.
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the

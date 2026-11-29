@@ -353,11 +353,8 @@ const HOOK_RANGE_COLOR = 0xffffff;
 const HOOK_RANGE_ALPHA = 0.2;
 
 // Fishing line (see drawFishingLine()). It leaves the boat from the rod
-// tip — this far ahead of and to the side of the boat's center, before
-// hull scaling; matches where the rowboat's rod ends — and sags in a
-// curve that pulls tighter while reeling in, with a slight sway.
-const ROD_TIP_FORWARD = 32;
-const ROD_TIP_SIDE = -4;
+// tip (per boat design, see HOOK_GEAR) and sags in a curve that pulls
+// tighter while reeling in, with a slight sway.
 const LINE_SAG_FRACTION = 0.14;  // sag as a fraction of the line's length...
 const LINE_SAG_MAX = 18;         // ...capped at this many px
 const LINE_SAG_REELING = 0.35;   // sag multiplier while the hook is coming back (taut)
@@ -689,8 +686,38 @@ const OUCH_TEXT_OFFSET_Y = -34; // a bit higher than the shark-attack text so th
 const HOOK_TEX_SIZE = 18; // the hook is drawn as a bobber, see hook.svg
 const WATER_TILE_SIZE = 256; // seamless tile, repeated across the whole lake (256 rather than 128 so the repeat is less obvious)
 const BOAT_TIER_TEXTURES = ['boatTier0Texture', 'boatTier1Texture', 'boatTier2Texture']; // hull levels 0-1, 2-3, 4-5
+// Hull levels 0-1, 2-3, 4-5 -> boat design 0, 1, 2. The boat's look and
+// its fishing gear (HOOK_GEAR) both change at these steps.
+function hullTier(hullLevel) {
+  return Math.min(BOAT_TIER_TEXTURES.length - 1, Math.floor(hullLevel / 2));
+}
 function boatTextureKey(hullLevel) {
-  return BOAT_TIER_TEXTURES[Math.min(BOAT_TIER_TEXTURES.length - 1, Math.floor(hullLevel / 2))];
+  return BOAT_TIER_TEXTURES[hullTier(hullLevel)];
+}
+// Fishing gear per boat design. Purely visual: catching, range and speed
+// work the same for all of them.
+// - texture/originX: the hook image and where along its length the hook
+//   point is (0 = left edge, 1 = right). Rotating gear points away from
+//   the boat along the line, so the origin is its business end — a caught
+//   fish rides right there, e.g. skewered on the harpoon's tip.
+// - rotates: turn to point along the line (the bobber doesn't).
+// - rod: where the line leaves the boat, ahead of/beside its center
+//   before hull scaling (the rowboat's rod tip, the skiff's bow, the
+//   warship's harpoon launcher).
+// - line: color/width, and sag as a multiple of the normal sag (a heavy
+//   harpoon rope droops less).
+// - emptyBoatTexture: boat texture to show while the gear is out (the
+//   warship's launcher sits empty while its harpoon flies).
+const HOOK_GEAR = [
+  { texture: 'hookTexture', originX: 0.5, rotates: false, rod: { forward: 32, side: -4 },
+    line: { color: LINE_COLOR, width: 1.5, sag: 1 } },
+  { texture: 'hookTrebleTexture', originX: 0.68, rotates: true, rod: { forward: 34, side: 0 },
+    line: { color: LINE_COLOR, width: 1.5, sag: 1 } },
+  { texture: 'hookHarpoonTexture', originX: 0.98, rotates: true, rod: { forward: 20, side: 0 },
+    line: { color: 0xd9b77a, width: 2.5, sag: 0.5 }, emptyBoatTexture: 'boatTier2EmptyTexture' }
+];
+function hookGear(hullLevel) {
+  return HOOK_GEAR[hullTier(hullLevel)];
 }
 const FISH_KIND_TEXTURES = { minnow: 'fishMinnowTexture', bass: 'fishBassTexture', catfish: 'fishCatfishTexture' };
 function fishKindSize(kind) {
@@ -700,6 +727,7 @@ const TEXTURE_SPECS = [
   { key: 'boatTier0Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: 'assets/textures/boat-tier0.svg' },
   { key: 'boatTier1Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: 'assets/textures/boat-tier1.svg' },
   { key: 'boatTier2Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: 'assets/textures/boat-tier2.svg' },
+  { key: 'boatTier2EmptyTexture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: 'assets/textures/boat-tier2-empty.svg' }, // launcher empty while the harpoon is out
   { key: 'sunkTexture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: 'assets/textures/boat-sunk.svg' },
   { key: 'fishMinnowTexture', ...fishKindSize('minnow'), file: 'assets/textures/fish-minnow.svg' },
   { key: 'fishBassTexture', ...fishKindSize('bass'), file: 'assets/textures/fish-bass.svg' },
@@ -709,6 +737,8 @@ const TEXTURE_SPECS = [
   { key: 'gardenRockTexture', w: GARDEN_ROCK_RADIUS * 2, h: GARDEN_ROCK_RADIUS * 2, file: null },
   { key: 'driftwoodTexture', w: DRIFTWOOD_LEN, h: DRIFTWOOD_WIDTH, file: null },
   { key: 'hookTexture', w: HOOK_TEX_SIZE, h: HOOK_TEX_SIZE, file: 'assets/textures/hook.svg' },
+  { key: 'hookTrebleTexture', w: 22, h: 14, file: 'assets/textures/hook-treble.svg' },
+  { key: 'hookHarpoonTexture', w: 44, h: 14, file: 'assets/textures/hook-harpoon.svg' },
   { key: 'waterTileTexture', w: WATER_TILE_SIZE, h: WATER_TILE_SIZE, res: TILE_RES, file: 'assets/textures/water.svg' },
   { key: 'shoreTexture', w: SHORE_TILE_W, h: SHORE_DEPTH, res: TILE_RES, file: 'assets/textures/shore.svg' },
   { key: 'shoreCornerTexture', w: SHORE_CORNER_SIZE, h: SHORE_CORNER_SIZE, res: TILE_RES, file: 'assets/textures/shore-corner.svg' },
@@ -1136,6 +1166,8 @@ class MainScene extends Phaser.Scene {
     this.createCanoeTexture('boatTier0Texture', 0x8b5a2b, 0x5c3a1a, 0x6b4423); // plain wooden canoe
     this.createCanoeTexture('boatTier1Texture', 0x3f7d4a, 0x24502c, 0x8b6a45); // green-painted rowboat
     this.createCanoeTexture('boatTier2Texture', 0xe9edf0, 0x2f5f8f, 0x9aa9b5); // white fishing boat, blue trim
+    this.createCanoeTexture('boatTier2EmptyTexture', 0xe9edf0, 0x2f5f8f, 0x9aa9b5); // same, no file = no visible difference
+    this.createGearFallbackTextures();
     this.createRockTexture('rockTexture', ROCK_RADIUS, { fill: 0x8a8a8a, edge: 0x5f5f5f, dark: 0x6f6f6f, light: 0xa8a8a8 });
     this.createRockTexture('gardenRockTexture', GARDEN_ROCK_RADIUS, { fill: 0x5b6356, edge: 0x3f443b, dark: 0x495045, light: 0x6f7869 }); // mossy
     this.createDriftwoodTexture();
@@ -1746,7 +1778,11 @@ class MainScene extends Phaser.Scene {
     // Missing on records from before the Hull upgrade existed: level 0.
     // Clamped so a bad value can't blow the sprite up to absurd sizes.
     remote.hullLevel = Phaser.Math.Clamp(Math.floor(data.hullLevel) || 0, 0, UPGRADE_HULL_MAX_PURCHASES);
-    remote.sprite.setTexture(data.sunk ? 'sunkTexture' : boatTextureKey(remote.hullLevel));
+    remote.gear = hookGear(remote.hullLevel);
+    remote.sprite.setTexture(data.sunk ? 'sunkTexture'
+      : (data.hookOut && remote.gear.emptyBoatTexture) ? remote.gear.emptyBoatTexture
+      : boatTextureKey(remote.hullLevel));
+    remote.hookSprite.setTexture(remote.gear.texture).setOrigin(remote.gear.originX, 0.5);
     remote.hullScale = hullScale(remote.hullLevel);
     remote.sprite.setScale(WORLD_OBJECT_SCALE * remote.hullScale);
     remote.targetX = pos.x;
@@ -1798,7 +1834,8 @@ class MainScene extends Phaser.Scene {
         remote.hookSprite.setVisible(true);
         // We don't know whether they're casting or reeling in, so it's
         // always drawn with the casting sag.
-        this.drawFishingLine(remote.hookGraphics, sprite, scale, hookPos.x, hookPos.y, false);
+        this.drawFishingLine(remote.hookGraphics, sprite, scale, hookPos.x, hookPos.y, false, remote.gear);
+        this.aimGear(remote.hookSprite, sprite, scale, remote.gear);
       } else {
         remote.hookSprite.setVisible(false);
       }
@@ -1963,6 +2000,7 @@ class MainScene extends Phaser.Scene {
     this.drawHealthBar();
     this.drawHookRange();
     this.updateRemoteBoatVisuals();
+    this.updateBoatLook();
     this.updateFish();
     this.updateHook(delta);
     this.updateDriftwood();
@@ -2034,7 +2072,10 @@ class MainScene extends Phaser.Scene {
       this.hookTarget.x = targetX;
       this.hookTarget.y = targetY;
     }
-    this.hook.setPosition(this.boat.x, this.boat.y);
+    const gear = hookGear(this.hullLevel);
+    const tip = this.rodTip(this.boat, hullScale(this.hullLevel), gear);
+    this.hook.setTexture(gear.texture).setOrigin(gear.originX, 0.5);
+    this.hook.setPosition(tip.x, tip.y); // starts at the rod tip (or the harpoon launcher)
     this.hook.setVisible(true);
     this.hookState = 'out';
   }
@@ -2129,7 +2170,8 @@ class MainScene extends Phaser.Scene {
     hookButtonGraphics.fillCircle(hx, hy, HOOK_BUTTON_RADIUS);
     hookButtonGraphics.lineStyle(2, 0xffffff, 0.6);
     hookButtonGraphics.strokeCircle(hx, hy, HOOK_BUTTON_RADIUS);
-    this.add.image(hx, hy, 'hookTexture').setScale(HOOK_BUTTON_ICON_SIZE / (HOOK_TEX_SIZE * TEXTURE_RES)).setDepth(DEPTH_TOUCH_UI + 1).setScrollFactor(0);
+    this.hookButtonIcon = this.add.image(hx, hy, 'hookTexture').setDepth(DEPTH_TOUCH_UI + 1).setScrollFactor(0);
+    this.refreshHookButtonIcon();
 
     const hookZone = this.add.zone(hx, hy, HOOK_BUTTON_RADIUS * 2, HOOK_BUTTON_RADIUS * 2).setScrollFactor(0);
     hookZone.setInteractive();
@@ -2279,7 +2321,9 @@ class MainScene extends Phaser.Scene {
 
     this.hookGraphics.clear();
     if (this.hookState !== 'idle') {
-      this.drawFishingLine(this.hookGraphics, this.boat, hullScale(this.hullLevel), this.hook.x, this.hook.y, this.hookState === 'returning');
+      const gear = hookGear(this.hullLevel);
+      this.drawFishingLine(this.hookGraphics, this.boat, hullScale(this.hullLevel), this.hook.x, this.hook.y, this.hookState === 'returning', gear);
+      this.aimGear(this.hook, this.boat, hullScale(this.hullLevel), gear);
     }
   }
 
@@ -2287,25 +2331,47 @@ class MainScene extends Phaser.Scene {
   // boat and remote ones: a quadratic curve sagging to one side (less
   // while reeling in), swaying slightly over time, with a faint shadow
   // under it so it reads on the water.
-  drawFishingLine(g, boat, scale, hookX, hookY, reeling) {
-    const c = Math.cos(boat.rotation), sn = Math.sin(boat.rotation);
-    const fx = ROD_TIP_FORWARD * scale, sy = ROD_TIP_SIDE * scale;
-    const x0 = boat.x + fx * c - sy * sn, y0 = boat.y + fx * sn + sy * c;
+  drawFishingLine(g, boat, scale, hookX, hookY, reeling, gear) {
+    const { x: x0, y: y0 } = this.rodTip(boat, scale, gear);
     const dx = hookX - x0, dy = hookY - y0;
     const len = Math.sqrt(dx * dx + dy * dy);
     if (len < 1) return;
     const sway = 1 + 0.15 * Math.sin(this.time.now / 300);
-    const sag = Math.min(len * LINE_SAG_FRACTION, LINE_SAG_MAX) * (reeling ? LINE_SAG_REELING : 1) * sway;
+    const sag = Math.min(len * LINE_SAG_FRACTION, LINE_SAG_MAX) * (reeling ? LINE_SAG_REELING : 1) * sway * gear.line.sag;
     const cx = (x0 + hookX) / 2 - (dy / len) * sag, cy = (y0 + hookY) / 2 + (dx / len) * sag;
     const points = [];
     for (let i = 0; i <= 12; i++) {
       const t = i / 12, u = 1 - t;
       points.push({ x: u * u * x0 + 2 * u * t * cx + t * t * hookX, y: u * u * y0 + 2 * u * t * cy + t * t * hookY });
     }
-    g.lineStyle(2.5, 0x0b2540, 0.25);
+    g.lineStyle(gear.line.width + 1, 0x0b2540, 0.25);
     g.strokePoints(points.map((pt) => ({ x: pt.x + 2, y: pt.y + 2 })));
-    g.lineStyle(1.5, LINE_COLOR, 0.9);
+    g.lineStyle(gear.line.width, gear.line.color, 0.9);
     g.strokePoints(points);
+  }
+
+  // Where a boat's line leaves it, in world space (see HOOK_GEAR's rod).
+  rodTip(boat, scale, gear) {
+    const c = Math.cos(boat.rotation), sn = Math.sin(boat.rotation);
+    const fx = gear.rod.forward * scale, sy = gear.rod.side * scale;
+    return { x: boat.x + fx * c - sy * sn, y: boat.y + fx * sn + sy * c };
+  }
+
+  // Points rotating gear (triple hook, harpoon) along the line, away from
+  // the boat; the bobber stays upright.
+  aimGear(hookSprite, boat, scale, gear) {
+    if (!gear.rotates) { hookSprite.rotation = 0; return; }
+    const tip = this.rodTip(boat, scale, gear);
+    hookSprite.rotation = Math.atan2(hookSprite.y - tip.y, hookSprite.x - tip.x);
+  }
+
+  // Keeps our boat's texture in step with its gear: the warship's
+  // launcher shows empty while the harpoon is out. Runs every frame.
+  updateBoatLook() {
+    if (this.gameOver) return; // sinkBoat() owns the texture from here
+    const gear = hookGear(this.hullLevel);
+    const key = (this.hookState !== 'idle' && gear.emptyBoatTexture) ? gear.emptyBoatTexture : boatTextureKey(this.hullLevel);
+    if (this.boat.texture.key !== key) this.boat.setTexture(key);
   }
 
   // A ripple ring that grows and fades where the hook hits the water.
@@ -2693,12 +2759,24 @@ class MainScene extends Phaser.Scene {
   // picture. Scaling recalculates the body's inertia, which would undo
   // setFixedRotation() (letting collisions spin the boat again), so it's
   // reapplied right after.
+  // The phone hook button shows the current boat design's gear: the
+  // bobber upright, the triple hook and harpoon tilted diagonally.
+  refreshHookButtonIcon() {
+    if (!this.hookButtonIcon) return;
+    const gear = hookGear(this.hullLevel);
+    const spec = TEXTURE_SPECS.find((t) => t.key === gear.texture);
+    this.hookButtonIcon.setTexture(gear.texture)
+      .setScale(HOOK_BUTTON_ICON_SIZE / (Math.max(spec.w, spec.h) * TEXTURE_RES) * (gear.rotates ? 1.15 : 1))
+      .setRotation(gear.rotates ? -Math.PI / 4 : 0);
+  }
+
   applyHullSize() {
     // Every boat tier texture is the same canvas size (see TEXTURE_SPECS),
     // so swapping the look never changes the hitbox — only setScale() does.
     this.boat.setTexture(boatTextureKey(this.hullLevel));
     this.boat.setScale(WORLD_OBJECT_SCALE * hullScale(this.hullLevel));
     this.boat.setFixedRotation();
+    this.refreshHookButtonIcon();
   }
 
   // Keeps the boat out of rock-garden boulders, treating it as a circle
@@ -3035,6 +3113,30 @@ class MainScene extends Phaser.Scene {
 
     this.bakeTexture(g, 'sharkTexture', w, h);
     g.destroy();
+  }
+
+  // Plain fallbacks for the triple hook and harpoon, only used if their
+  // SVGs are missing: a gray shank with prongs, and a shaft with a point.
+  createGearFallbackTextures() {
+    if (!this.textures.exists('hookTrebleTexture')) {
+      const g = this.add.graphics();
+      g.lineStyle(2, 0xb0bcc6, 1);
+      g.lineBetween(2, 7, 15, 7);
+      g.lineBetween(15, 7, 20, 2);
+      g.lineBetween(15, 7, 20, 12);
+      g.lineBetween(15, 7, 21, 7);
+      this.bakeTexture(g, 'hookTrebleTexture', 22, 14);
+      g.destroy();
+    }
+    if (!this.textures.exists('hookHarpoonTexture')) {
+      const g = this.add.graphics();
+      g.fillStyle(0xa65a25, 1);
+      g.fillRect(2, 5, 32, 4);
+      g.fillStyle(0xc9d3dc, 1);
+      g.fillTriangle(32, 1, 44, 7, 32, 13);
+      this.bakeTexture(g, 'hookHarpoonTexture', 44, 14);
+      g.destroy();
+    }
   }
 
   createHookTexture() {

@@ -216,6 +216,14 @@ the boat contained.
   can watch it rotate with the boat in real time.
 
 ## Hook
+- Gear changes with the boat design (purely visual; catching, range and
+  speed are the same): the rowboat (hull 0-1) casts a red and white
+  bobber; the sailing skiff (2-3) a triple hook with a red feather tuft;
+  the steam warship (4-5) fires a harpoon from its bow launcher on a
+  heavier tan rope. The harpoon flies point-first, the launcher shows
+  empty until it's reeled back in, and a catch rides skewered on the
+  tip. Other players see your gear, and the phone hook button shows
+  your current gear.
 - Looks: the hook is a red and white bobber with a gold hook charm. The
   fishing line is a pale curve from the rod tip at the front of the
   boat, sagging to one side as it flies out, pulling taut while reeling

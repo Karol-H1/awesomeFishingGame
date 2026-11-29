@@ -345,6 +345,21 @@ the sprite toward those targets every frame instead:
 - Phaser's loader rejects `data:` URIs (it waits forever on them), so
   `file` must be a real path.
 
+## Fishing gear per boat design
+- `hullTier(level)` (0-1, 2-3, 4-5 -> 0, 1, 2) drives both the boat
+  texture and `HOOK_GEAR[tier]`: the hook texture, where its point is
+  (`originX`), whether it `rotates` along the line, where the line
+  leaves the boat (`rod`), the line's color/width/sag, and an optional
+  `emptyBoatTexture` to show while the gear is out.
+- `castHookToward()` sets the hook's texture/origin and starts it at the
+  rod tip; `updateHook()` draws the line via `drawFishingLine(..., gear)`
+  and points the hook with `aimGear()`. `updateBoatLook()` (every frame)
+  swaps our boat between its normal and empty-launcher textures.
+- Remote boats derive the same from the synced `hullLevel` and
+  `hookOut` in `updateRemoteBoat()`, so no new synced fields were needed.
+- `refreshHookButtonIcon()` (from `applyHullSize()` and touch-control
+  setup) keeps the phone hook button's icon on the current gear.
+
 ## Shore and water
 - Water is one `TileSprite` over the whole world (`waterTileTexture`,
   256x256). The shore ring is four rotated `TileSprite` strips of
