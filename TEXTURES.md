@@ -35,7 +35,7 @@ levels:
 | Key | Hull levels | Current art | Size | Hitbox at 1x |
 |---|---|---|---|---|
 | `boatTier0Texture` | 0-1 | **done** — `boat-tier0.svg`: rowboat with oars, fish bucket, fishing rod | 76 x 34 | 54 x 18 rectangle, centered |
-| `boatTier1Texture` | 2-3 | **done** — `boat-tier1.svg`: teal sailing skiff, striped sail, crates, lantern, rudder | 76 x 34 | same |
+| `boatTier1Texture` | 2-3 | **done** — `boat-tier1.svg`: teal sailing skiff, striped sail, crates, lantern, rudder, and a fishing rod with a reel in a holder near the bow (its tip is `HOOK_GEAR[1].rod`) | 76 x 34 | same |
 | `boatTier2Texture` | 4-5 | **done** — `boat-tier2.svg`: "Leviathan Hunter" steam warship: iron plating, two dark sails, cannons, harpoon launcher, painted shark mouth, smokestack | 76 x 34 | same |
 | `sunkTexture` | any | **done** — `boat-sunk.svg`: fisherman treading water among planks and an oar | 76 x 34 | none (boat has sunk) |
 
@@ -104,7 +104,7 @@ recognizable: thin minnow, chunky bass, whiskered catfish.
 | `hookTrebleTexture` | triple hook (boat levels 2-3) | 22 x 14 | **done** — `hook-treble.svg`: gold eye on the left, three silver barbed hooks fanning out on the right, red-and-gold feather tuft. Faces right; rotated along the line; origin at the hook cluster (`originX` 0.68 in `HOOK_GEAR`) |
 | `hookHarpoonTexture` | harpoon (boat levels 4-5) | 44 x 14 | **done** — `hook-harpoon.svg`: rope ring and gold tail fins on the left, wooden shaft, barbed steel head on the right. Rotated along the rope; origin at the tip (`originX` 0.98), so catches are skewered on it |
 | `boatTier2EmptyTexture` | warship, launcher empty | 76 x 34 | **done** — `boat-tier2-empty.svg`: `boat-tier2.svg` without the loaded harpoon (a coil of rope instead), shown while the harpoon is out. Keep it in sync with `boat-tier2.svg` |
-| `hookTexture` | the hook (drawn as a bobber) | 18 x 18 | **done** — `hook.svg`: red/white bobber seen from above, yellow tip, gold hook charm, faint water ring. Also the phone hook-button icon (shown at `HOOK_BUTTON_ICON_SIZE`) |
+| `hookTexture` | the hook (drawn as a bobber) | 18 x 18 | **done** — `hook.svg`: classic pear-shaped float bobbing upright (red top, white bottom, thin antenna, ripple rings at the waterline). Redrawn after the first round-split version looked too much like a Pokéball. The waterline sits at the image center, the hook point. Also the phone hook-button icon (shown at `HOOK_BUTTON_ICON_SIZE`) |
 | `waterTileTexture` | water | 256 x 256 | **done** — `water.svg`: flat blue, sparse cartoon wave crests and sparkles. **Must tile seamlessly**: repeated across the whole lake |
 | `shoreTexture` | shore strip | 512 x 88 | **done** — `shore.svg`: the TOP edge (grass at the top, lake below), repeated along every edge and rotated. Grass 0-40 with round treetops and flowers, sand 40-60 with shells, pebbles, a starfish and a crab, then foam and a fading shallow-water band 60-88 painted over the lake. **Must tile left-to-right**; keep trees and decorations away from the left/right edges |
 | `shoreCornerTexture` | shore corner | 120 x 120 | **done** — `shore-corner.svg`: the TOP-LEFT corner (rotated for the others): the 88 x 88 corner square plus trees overhanging where the strips end, and a lighthouse |

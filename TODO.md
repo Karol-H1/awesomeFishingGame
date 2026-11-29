@@ -1325,6 +1325,20 @@
       with hookOut showed an empty launcher and a rotated harpoon on a
       rope. No console errors.
 
+## Done (v54)
+- [x] Rowboat bobber redrawn: the round, half-red/half-white top view
+      with a center tip looked like a Pokéball, so it's now a classic
+      pear-shaped float bobbing upright (red top, white bottom, antenna,
+      ripple rings), with the waterline at the hook point.
+- [x] Sailing skiff gets a fishing rod (with a reel, in a holder near
+      the bow) so its triple hook hangs off something; its line now
+      leaves from that rod's tip. The rowboat's line origin was also
+      moved to exactly its drawn rod tip (`HOOK_GEAR` rod values now
+      match the SVGs).
+- [x] Verified in game with the camera zoomed in: the float reads as a
+      float, both lines start at their rod tips, the hook-button icon
+      shows the new float for the rowboat.
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the

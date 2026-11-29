@@ -33,6 +33,14 @@
     <rect x="200" y="72" width="16" height="16" fill="#d9a05b" stroke="#2b160c" stroke-width="3"/>
     <line x1="200" y1="88" x2="216" y2="72" stroke="#8f4a1e" stroke-width="2"/>
 
+    <!-- fishing rod in a holder near the bow, reel at its base, tip past the bow.
+         The game's line leaves from the tip: HOOK_GEAR[1].rod = (36.5, -11) in-game px. -->
+    <rect x="194" y="38" width="12" height="12" rx="3" fill="#8f4a1e" stroke="#2b160c" stroke-width="3"/>
+    <line x1="200" y1="44" x2="298" y2="24" stroke="#2b160c" stroke-width="7"/>
+    <line x1="200" y1="44" x2="298" y2="24" stroke="#e8cf8f" stroke-width="3"/>
+    <circle cx="214" cy="42" r="6" fill="#9aa3ad" stroke="#2b160c" stroke-width="2.5"/>
+    <circle cx="214" cy="42" r="2" fill="#2b160c"/>
+
     <!-- lantern on the bow, with a glow -->
     <circle cx="244" cy="68" r="12" fill="#ffe28a" opacity="0.45"/>
     <circle cx="244" cy="68" r="6" fill="#ffd166" stroke="#2b160c" stroke-width="3"/>

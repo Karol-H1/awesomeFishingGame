@@ -702,16 +702,16 @@ function boatTextureKey(hullLevel) {
 //   fish rides right there, e.g. skewered on the harpoon's tip.
 // - rotates: turn to point along the line (the bobber doesn't).
 // - rod: where the line leaves the boat, ahead of/beside its center
-//   before hull scaling (the rowboat's rod tip, the skiff's bow, the
-//   warship's harpoon launcher).
+//   before hull scaling — the tip of the rod drawn in that boat's SVG
+//   (or the warship's harpoon launcher). Move both together.
 // - line: color/width, and sag as a multiple of the normal sag (a heavy
 //   harpoon rope droops less).
 // - emptyBoatTexture: boat texture to show while the gear is out (the
 //   warship's launcher sits empty while its harpoon flies).
 const HOOK_GEAR = [
-  { texture: 'hookTexture', originX: 0.5, rotates: false, rod: { forward: 32, side: -4 },
+  { texture: 'hookTexture', originX: 0.5, rotates: false, rod: { forward: 36.5, side: -5.5 }, // boat-tier0.svg's rod tip
     line: { color: LINE_COLOR, width: 1.5, sag: 1 } },
-  { texture: 'hookTrebleTexture', originX: 0.68, rotates: true, rod: { forward: 34, side: 0 },
+  { texture: 'hookTrebleTexture', originX: 0.68, rotates: true, rod: { forward: 36.5, side: -11 }, // boat-tier1.svg's rod tip
     line: { color: LINE_COLOR, width: 1.5, sag: 1 } },
   { texture: 'hookHarpoonTexture', originX: 0.98, rotates: true, rod: { forward: 20, side: 0 },
     line: { color: 0xd9b77a, width: 2.5, sag: 0.5 }, emptyBoatTexture: 'boatTier2EmptyTexture' }
