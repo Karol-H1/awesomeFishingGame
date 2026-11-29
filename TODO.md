@@ -1220,6 +1220,22 @@
       bass still got its green tint; a missing file logged a warning
       and fell back; file art survived a restart. Test files deleted.
 
+## Done (v48)
+- [x] First real art: four boat SVGs in `assets/textures/` (drawn at
+      4x, 304x136), hooked up in `TEXTURE_SPECS`. Style taken from the
+      user's references (flat vector warship progression, plus a pixel
+      art boat's colors), re-themed for fishing: rowboat (levels 0-1),
+      striped-sail skiff (2-3), "Leviathan Hunter" steam warship with
+      cannons, harpoon launcher, shark-mouth bow and smokestack (4-5),
+      and a sunk/wreckage texture. Same fisherman on all of them.
+- [x] Verified: previewed each at 4x, at game size (76x34) and at 1.6x
+      (max hull) before hooking them up; in game all four loaded from
+      their files, your own boat plus remote boats at levels 1, 3, 5
+      and a sunk one all rendered with health bars and labels in the
+      right places, hitbox unchanged.
+- Note: after a deploy, a phone may show the old look until the page
+  is reloaded (browser cache).
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the

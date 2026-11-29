@@ -1,0 +1,83 @@
+<!-- Hull levels 4-5: "Leviathan Hunter" warship. Drawn at 4x (304x136) of the game's 76x34; faces right (+x).
+     Hull stays inside the centered 54x18 hitbox (x 44-260, y 32-104 at 4x); sails, yards, cannon
+     muzzles and the harpoon stick out past it, which is fine since they aren't solid. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="136" viewBox="0 0 304 136">
+  <defs>
+    <clipPath id="deck2">
+      <path d="M62 41 Q54 41 54 49 L54 87 Q54 95 62 95 L196 95 Q236 91 250 68 Q236 45 196 41 Z"/>
+    </clipPath>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- water rim, churned white at the bow -->
+    <path d="M52 22 Q32 22 32 42 L32 94 Q32 114 52 114 L200 114 Q258 110 282 68 Q258 26 200 22 Z" fill="#9be6ff" opacity="0.35"/>
+    <path d="M262 50 Q284 60 288 68 Q284 76 262 86" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.6"/>
+
+    <!-- cannons poking out of both sides -->
+    <rect x="92" y="20" width="14" height="18" rx="4" fill="#2a2d35" stroke="#12141a" stroke-width="3"/>
+    <rect x="172" y="20" width="14" height="18" rx="4" fill="#2a2d35" stroke="#12141a" stroke-width="3"/>
+    <rect x="92" y="98" width="14" height="18" rx="4" fill="#2a2d35" stroke="#12141a" stroke-width="3"/>
+    <rect x="172" y="98" width="14" height="18" rx="4" fill="#2a2d35" stroke="#12141a" stroke-width="3"/>
+
+    <!-- iron-plated hull with gold rivets -->
+    <path d="M56 32 Q45 32 45 44 L45 92 Q45 104 56 104 L198 104 Q246 100 260 68 Q246 36 198 32 Z" fill="#4a4f5a" stroke="#12141a" stroke-width="5"/>
+    <g fill="#ffd166">
+      <circle cx="70" cy="36" r="2.5"/><circle cx="100" cy="36" r="2.5"/><circle cx="130" cy="36" r="2.5"/><circle cx="160" cy="36" r="2.5"/><circle cx="190" cy="36" r="2.5"/>
+      <circle cx="70" cy="100" r="2.5"/><circle cx="100" cy="100" r="2.5"/><circle cx="130" cy="100" r="2.5"/><circle cx="160" cy="100" r="2.5"/><circle cx="190" cy="100" r="2.5"/>
+    </g>
+
+    <!-- painted shark mouth on the bow, both sides -->
+    <path d="M206 37 Q236 44 254 64 L232 60 Q218 50 206 46 Z" fill="#c0262d" stroke="#12141a" stroke-width="2"/>
+    <path d="M208 45 L213 40 L218 47 L223 42 L228 50 L233 46 L238 55" fill="none" stroke="#ffffff" stroke-width="3"/>
+    <path d="M206 99 Q236 92 254 72 L232 76 Q218 86 206 90 Z" fill="#c0262d" stroke="#12141a" stroke-width="2"/>
+    <path d="M208 91 L213 96 L218 89 L223 94 L228 86 L233 90 L238 81" fill="none" stroke="#ffffff" stroke-width="3"/>
+
+    <!-- dark wood deck inside the gold rail -->
+    <path d="M62 41 Q54 41 54 49 L54 87 Q54 95 62 95 L196 95 Q236 91 250 68 Q236 45 196 41 Z" fill="#8a4a26" stroke="#f0a836" stroke-width="4"/>
+    <g clip-path="url(#deck2)" stroke="#6e3a1d" stroke-width="3">
+      <line x1="40" y1="55" x2="260" y2="55"/>
+      <line x1="40" y1="68" x2="260" y2="68"/>
+      <line x1="40" y1="81" x2="260" y2="81"/>
+    </g>
+
+    <!-- harpoon launcher on the bow, harpoon loaded and sticking out past it -->
+    <line x1="214" y1="68" x2="296" y2="68" stroke="#12141a" stroke-width="8"/>
+    <line x1="214" y1="68" x2="296" y2="68" stroke="#d9b77a" stroke-width="3"/>
+    <path d="M288 60 L302 68 L288 76 L292 68 Z" fill="#c9d3dc" stroke="#12141a" stroke-width="3"/>
+    <path d="M226 46 Q240 68 226 90" fill="none" stroke="#12141a" stroke-width="9"/>
+    <path d="M226 46 Q240 68 226 90" fill="none" stroke="#a65a25" stroke-width="5"/>
+    <line x1="226" y1="46" x2="216" y2="68" stroke="#e8e0c8" stroke-width="2"/>
+    <line x1="226" y1="90" x2="216" y2="68" stroke="#e8e0c8" stroke-width="2"/>
+
+    <!-- captain at the ship's wheel, stern -->
+    <circle cx="86" cy="68" r="13" fill="none" stroke="#12141a" stroke-width="7"/>
+    <circle cx="86" cy="68" r="13" fill="none" stroke="#f0a836" stroke-width="3"/>
+    <g stroke="#f0a836" stroke-width="2.5">
+      <line x1="73" y1="68" x2="99" y2="68"/><line x1="86" y1="55" x2="86" y2="81"/>
+      <line x1="77" y1="59" x2="95" y2="77"/><line x1="77" y1="77" x2="95" y2="59"/>
+    </g>
+    <rect x="56" y="54" width="22" height="28" rx="9" fill="#d63a2f" stroke="#12141a" stroke-width="3"/>
+    <circle cx="74" cy="68" r="14" fill="#f6d365" stroke="#12141a" stroke-width="3"/>
+    <circle cx="74" cy="68" r="7" fill="#e8b93f" stroke="#d63a2f" stroke-width="3"/>
+
+    <!-- steam engine: smokestack with a glowing furnace, smoke trailing behind -->
+    <circle cx="40" cy="22" r="11" fill="#c9ced6" opacity="0.55"/>
+    <circle cx="62" cy="26" r="9" fill="#b3b9c2" opacity="0.65"/>
+    <circle cx="84" cy="34" r="7" fill="#9aa1ab" opacity="0.75"/>
+    <circle cx="104" cy="44" r="10" fill="#2a2d35" stroke="#12141a" stroke-width="3"/>
+    <circle cx="104" cy="44" r="5" fill="#ff8a3d"/>
+    <circle cx="104" cy="44" r="2.5" fill="#ffe28a"/>
+
+    <!-- two dark sails on yards -->
+    <line x1="122" y1="2" x2="122" y2="134" stroke="#12141a" stroke-width="10"/>
+    <line x1="122" y1="2" x2="122" y2="134" stroke="#7a4120" stroke-width="5"/>
+    <path d="M122 6 Q174 68 122 130 Q148 68 122 6 Z" fill="#4b2639" stroke="#12141a" stroke-width="4"/>
+    <line x1="186" y1="10" x2="186" y2="126" stroke="#12141a" stroke-width="10"/>
+    <line x1="186" y1="10" x2="186" y2="126" stroke="#7a4120" stroke-width="5"/>
+    <path d="M186 14 Q230 68 186 122 Q208 68 186 14 Z" fill="#5c2f45" stroke="#12141a" stroke-width="4"/>
+
+    <!-- crow's nest on the main mast, black pennant -->
+    <path d="M114 64 L80 52 L114 56 Z" fill="#1d1d24" stroke="#12141a" stroke-width="2"/>
+    <circle cx="120" cy="68" r="10" fill="#7a4120" stroke="#12141a" stroke-width="3"/>
+    <circle cx="120" cy="68" r="4" fill="#ffd166"/>
+  </g>
+</svg>

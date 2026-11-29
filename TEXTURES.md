@@ -31,12 +31,17 @@ The hull gets bigger with each Hull upgrade (1x at level 0 up to 1.6x
 at level 5) by scaling the image, and the look changes every two
 levels:
 
-| Key | Hull levels | Placeholder now | Size | Hitbox at 1x |
+| Key | Hull levels | Current art | Size | Hitbox at 1x |
 |---|---|---|---|---|
-| `boatTier0Texture` | 0-1 | brown wooden canoe | 76 x 34 | 54 x 18 rectangle, centered |
-| `boatTier1Texture` | 2-3 | green rowboat (recolored canoe) | 76 x 34 | same |
-| `boatTier2Texture` | 4-5 | white fishing boat (recolored canoe) | 76 x 34 | same |
-| `sunkTexture` | any | fisherman in the water, ripples | 76 x 34 | none (boat has sunk) |
+| `boatTier0Texture` | 0-1 | **done** — `boat-tier0.svg`: rowboat with oars, fish bucket, fishing rod | 76 x 34 | 54 x 18 rectangle, centered |
+| `boatTier1Texture` | 2-3 | **done** — `boat-tier1.svg`: teal sailing skiff, striped sail, crates, lantern, rudder | 76 x 34 | same |
+| `boatTier2Texture` | 4-5 | **done** — `boat-tier2.svg`: "Leviathan Hunter" steam warship: iron plating, two dark sails, cannons, harpoon launcher, painted shark mouth, smokestack | 76 x 34 | same |
+| `sunkTexture` | any | **done** — `boat-sunk.svg`: fisherman treading water among planks and an oar | 76 x 34 | none (boat has sunk) |
+
+The boat SVGs are drawn at 4x (304 x 136), in a flat vector style:
+dark brown outlines, warm wood, gold trim, and a light cyan water rim
+around the hull. The same fisherman (red shirt, big straw hat) appears
+on every tier. Keep new art in that style.
 
 - All four must use the **same canvas size**, so swapping between them
   never shifts the boat.

@@ -1,0 +1,59 @@
+<!-- Hull levels 0-1: rowboat. Drawn at 4x (304x136) of the game's 76x34; faces right (+x).
+     Hull stays inside the centered 54x18 hitbox (x 44-260, y 32-104 at 4x). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="136" viewBox="0 0 304 136">
+  <defs>
+    <clipPath id="deck0">
+      <path d="M62 42 Q52 42 52 52 L52 84 Q52 94 62 94 L184 94 Q224 90 246 68 Q224 46 184 42 Z"/>
+    </clipPath>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- water rim -->
+    <path d="M56 26 Q36 26 36 46 L36 90 Q36 110 56 110 L190 110 Q248 106 274 68 Q248 30 190 26 Z" fill="#9be6ff" opacity="0.35"/>
+
+    <!-- oars, swept back -->
+    <line x1="150" y1="40" x2="96" y2="12" stroke="#2b160c" stroke-width="11"/>
+    <line x1="150" y1="40" x2="96" y2="12" stroke="#e09449" stroke-width="5"/>
+    <ellipse cx="86" cy="9" rx="18" ry="7" transform="rotate(28 86 9)" fill="#e09449" stroke="#2b160c" stroke-width="4"/>
+    <line x1="150" y1="96" x2="96" y2="124" stroke="#2b160c" stroke-width="11"/>
+    <line x1="150" y1="96" x2="96" y2="124" stroke="#e09449" stroke-width="5"/>
+    <ellipse cx="86" cy="127" rx="18" ry="7" transform="rotate(-28 86 127)" fill="#e09449" stroke="#2b160c" stroke-width="4"/>
+
+    <!-- hull: gold rim, then the wooden inside -->
+    <path d="M58 34 Q44 34 44 48 L44 88 Q44 102 58 102 L186 102 Q236 98 262 68 Q236 38 186 34 Z" fill="#f0a836" stroke="#2b160c" stroke-width="5"/>
+    <path d="M62 42 Q52 42 52 52 L52 84 Q52 94 62 94 L184 94 Q224 90 246 68 Q224 46 184 42 Z" fill="#b8642a" stroke="#2b160c" stroke-width="3"/>
+    <g clip-path="url(#deck0)" stroke="#8f4a1e" stroke-width="3">
+      <line x1="40" y1="57" x2="260" y2="57"/>
+      <line x1="40" y1="79" x2="260" y2="79"/>
+    </g>
+
+    <!-- bench seats -->
+    <rect x="92" y="42" width="14" height="52" fill="#e09449" stroke="#2b160c" stroke-width="3"/>
+    <rect x="196" y="47" width="12" height="42" fill="#e09449" stroke="#2b160c" stroke-width="3"/>
+
+    <!-- bucket of fish at the stern -->
+    <circle cx="72" cy="68" r="12" fill="#7c8a99" stroke="#2b160c" stroke-width="3"/>
+    <circle cx="72" cy="68" r="7" fill="#2f6f9a"/>
+    <path d="M70 66 L80 60 L80 72 Z" fill="#ff8a3d" stroke="#2b160c" stroke-width="2"/>
+
+    <!-- fishing rod resting toward the bow, poking past it -->
+    <line x1="176" y1="82" x2="298" y2="46" stroke="#2b160c" stroke-width="7"/>
+    <line x1="176" y1="82" x2="298" y2="46" stroke="#e8cf8f" stroke-width="3"/>
+    <circle cx="190" cy="78" r="5" fill="#9aa3ad" stroke="#2b160c" stroke-width="2"/>
+
+    <!-- oarlocks -->
+    <circle cx="150" cy="40" r="5" fill="#ffd166" stroke="#2b160c" stroke-width="3"/>
+    <circle cx="150" cy="96" r="5" fill="#ffd166" stroke="#2b160c" stroke-width="3"/>
+
+    <!-- fisherman, rowing: arms out to the oars, straw hat on top -->
+    <line x1="136" y1="56" x2="150" y2="42" stroke="#2b160c" stroke-width="11"/>
+    <line x1="136" y1="56" x2="150" y2="42" stroke="#f0b37e" stroke-width="6"/>
+    <line x1="136" y1="80" x2="150" y2="94" stroke="#2b160c" stroke-width="11"/>
+    <line x1="136" y1="80" x2="150" y2="94" stroke="#f0b37e" stroke-width="6"/>
+    <rect x="118" y="51" width="30" height="34" rx="10" fill="#d63a2f" stroke="#2b160c" stroke-width="3"/>
+    <circle cx="148" cy="68" r="17" fill="#f6d365" stroke="#2b160c" stroke-width="3"/>
+    <circle cx="148" cy="68" r="9" fill="#e8b93f" stroke="#d63a2f" stroke-width="3"/>
+
+    <!-- gold bow cap -->
+    <path d="M244 61 L262 68 L244 75 Z" fill="#ffd166" stroke="#2b160c" stroke-width="3"/>
+  </g>
+</svg>

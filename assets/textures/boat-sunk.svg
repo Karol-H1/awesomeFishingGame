@@ -1,0 +1,31 @@
+<!-- Sunk boat (any hull level): the fisherman treading water among the wreckage.
+     Drawn at 4x (304x136) of the game's 76x34; same canvas as the boats so swapping doesn't jump. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="136" viewBox="0 0 304 136">
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- ripples -->
+    <circle cx="150" cy="68" r="58" fill="none" stroke="#9be6ff" stroke-width="4" opacity="0.35"/>
+    <circle cx="150" cy="68" r="38" fill="none" stroke="#9be6ff" stroke-width="5" opacity="0.55"/>
+
+    <!-- floating planks and an oar -->
+    <rect x="56" y="30" width="44" height="12" rx="3" transform="rotate(-18 78 36)" fill="#b8642a" stroke="#2b160c" stroke-width="3"/>
+    <rect x="200" y="92" width="40" height="11" rx="3" transform="rotate(14 220 97)" fill="#b8642a" stroke="#2b160c" stroke-width="3"/>
+    <rect x="66" y="92" width="26" height="10" rx="3" transform="rotate(30 79 97)" fill="#f0a836" stroke="#2b160c" stroke-width="3"/>
+    <line x1="196" y1="26" x2="250" y2="44" stroke="#2b160c" stroke-width="9"/>
+    <line x1="196" y1="26" x2="250" y2="44" stroke="#e09449" stroke-width="4"/>
+    <ellipse cx="258" cy="47" rx="14" ry="6" transform="rotate(18 258 47)" fill="#e09449" stroke="#2b160c" stroke-width="3"/>
+
+    <!-- bubbles -->
+    <circle cx="112" cy="58" r="4" fill="none" stroke="#e6fbff" stroke-width="2"/>
+    <circle cx="186" cy="80" r="5" fill="none" stroke="#e6fbff" stroke-width="2"/>
+    <circle cx="176" cy="50" r="3" fill="none" stroke="#e6fbff" stroke-width="2"/>
+
+    <!-- the fisherman, arms flailing, hat still on -->
+    <line x1="140" y1="60" x2="126" y2="40" stroke="#2b160c" stroke-width="10"/>
+    <line x1="140" y1="60" x2="126" y2="40" stroke="#f0b37e" stroke-width="5"/>
+    <line x1="140" y1="76" x2="126" y2="96" stroke="#2b160c" stroke-width="10"/>
+    <line x1="140" y1="76" x2="126" y2="96" stroke="#f0b37e" stroke-width="5"/>
+    <rect x="128" y="54" width="26" height="28" rx="9" fill="#d63a2f" stroke="#2b160c" stroke-width="3"/>
+    <circle cx="154" cy="68" r="16" fill="#f6d365" stroke="#2b160c" stroke-width="3"/>
+    <circle cx="154" cy="68" r="8" fill="#e8b93f" stroke="#d63a2f" stroke-width="3"/>
+  </g>
+</svg>

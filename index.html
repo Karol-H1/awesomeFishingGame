@@ -624,10 +624,10 @@ function fishKindSize(kind) {
   return { w: Math.round(FISH_TEX_W * FISH_KINDS[kind].scale), h: Math.round(FISH_TEX_H * FISH_KINDS[kind].scale) };
 }
 const TEXTURE_SPECS = [
-  { key: 'boatTier0Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: null },
-  { key: 'boatTier1Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: null },
-  { key: 'boatTier2Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: null },
-  { key: 'sunkTexture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: null },
+  { key: 'boatTier0Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: 'assets/textures/boat-tier0.svg' },
+  { key: 'boatTier1Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: 'assets/textures/boat-tier1.svg' },
+  { key: 'boatTier2Texture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: 'assets/textures/boat-tier2.svg' },
+  { key: 'sunkTexture', w: CANOE_TEX_W, h: CANOE_TEX_H, file: 'assets/textures/boat-sunk.svg' },
   { key: 'fishMinnowTexture', ...fishKindSize('minnow'), file: null },
   { key: 'fishBassTexture', ...fishKindSize('bass'), file: null },
   { key: 'fishCatfishTexture', ...fishKindSize('catfish'), file: null },

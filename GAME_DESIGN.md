@@ -94,9 +94,14 @@ the boat contained.
 - Simple, flat, hand-drawn-looking shapes, currently all drawn in
   code. Real art can replace any texture one at a time without
   touching gameplay — see TEXTURES.md for the full list and sizes.
-- The boat's look changes with Hull upgrades: levels 0-1, 2-3 and 4-5
-  each have their own boat texture (placeholders for now: brown canoe,
-  green rowboat, white fishing boat with blue trim).
+- The boat's look changes with Hull upgrades, as real SVG art (flat
+  vector, dark outlines, warm wood, gold trim, a light water rim):
+  levels 0-1 are a rowboat with oars, a fish bucket and a fishing rod;
+  levels 2-3 a teal sailing skiff with a striped sail; levels 4-5 the
+  "Leviathan Hunter", a steam-powered warship with iron plating, two
+  dark sails, cannons, a harpoon launcher, a painted shark mouth, and a
+  smoking stack. The same straw-hatted fisherman rides every tier, and
+  floats among the wreckage when sunk.
 - Palette: blue water, sand beach, green land, brown wooden canoe,
   small red-shirted fisherman, gray rock.
 - Land border, from water outward: **beach** (sand) → **grass** (with
