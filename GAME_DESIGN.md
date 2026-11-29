@@ -480,7 +480,10 @@ the boat contained.
   while tapping the hook button) via `activePointers: 3` in the Phaser
   config.
 - **Landscape only**: a full-screen "please rotate your device"
-  overlay blocks play in portrait, shown via a CSS media query that
+  overlay blocks play in portrait. Above the text, an animated phone
+  icon turns a quarter-turn sideways next to a curved arrow, so the
+  instruction is clear at a glance (the animation is skipped for
+  players with reduced motion turned on). It's shown via a CSS media query that
   only matches touch-primary devices (`hover: none` and
   `pointer: coarse`), so a narrow desktop browser window never
   triggers it. Since WIDTH/HEIGHT are captured once at load (see

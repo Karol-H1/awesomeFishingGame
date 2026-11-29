@@ -1045,6 +1045,19 @@
       gave four different spawn points, each at full health (no instant
       collision), with the camera already centered on the boat and the
       position synced to Firebase.
+- [x] Confirmed working on a real phone.
+
+## Done (v39)
+- [x] Animated rotate-your-phone picture on the portrait overlay
+      (`#rotate-prompt`): an inline SVG phone outline turns a
+      quarter-turn counterclockwise (CSS keyframes, holds sideways,
+      then resets) beside a curved arrow pointing the same way, with
+      the existing text underneath. `prefers-reduced-motion` disables
+      the animation.
+- [x] Verified at a phone-sized portrait viewport with touch emulated:
+      overlay shows, animation runs, screenshots frozen at the start
+      and middle of the cycle show the phone upright and then sideways.
+      Still hidden on desktop.
 
 ## Next up (pick based on what you want most)
 - [ ] Different kinds of fish, each with its own swim pattern and speed

@@ -36,12 +36,33 @@
     z-index: 1000;
     background: #1a1a1a;
     color: #eaf4ff;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 24px;
     text-align: center;
     font-size: 20px;
     padding: 30px;
     box-sizing: border-box;
+  }
+  /* The phone turns a quarter-turn counterclockwise, the same way the
+     arrow points, holds sideways for a beat, then resets and repeats. */
+  .rotate-icon {
+    width: 140px;
+    height: 140px;
+  }
+  .rotate-phone {
+    transform-box: view-box;
+    transform-origin: 60px 60px;
+    animation: rotate-phone 2.6s ease-in-out infinite;
+  }
+  @keyframes rotate-phone {
+    0%, 20% { transform: rotate(0deg); }
+    50%, 85% { transform: rotate(-90deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rotate-phone { animation: none; }
   }
   #nickname-input {
     display: none; /* shown only on TitleScene, see TitleScene create()/startGame() */
@@ -70,7 +91,23 @@
 <body>
 <div id="game-container"></div>
 <div id="hint">WASD to paddle around the lake &nbsp;|&nbsp; Click to cast the hook &nbsp;|&nbsp; H to toggle hitbox view &nbsp;|&nbsp; R to restart</div>
-<div id="rotate-prompt">Please rotate your device to landscape to play.</div>
+<div id="rotate-prompt">
+  <svg class="rotate-icon" viewBox="0 0 120 120" aria-hidden="true">
+    <defs>
+      <marker id="rotate-arrowhead" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <!-- Counterclockwise arc around the phone, ending in an arrowhead -->
+    <path d="M 103.3 35 A 50 50 0 0 0 27.9 21.7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" marker-end="url(#rotate-arrowhead)" opacity="0.7"/>
+    <g class="rotate-phone">
+      <rect x="42" y="25" width="36" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="4"/>
+      <line x1="54" y1="32" x2="66" y2="32" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="60" cy="87" r="2.5" fill="currentColor"/>
+    </g>
+  </svg>
+  <div>Please rotate your device to landscape to play.</div>
+</div>
 <input id="nickname-input" type="text" placeholder="Nickname (optional)" maxlength="16" autocomplete="off" spellcheck="false">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.70.0/phaser.min.js"></script>
