@@ -1,56 +1,47 @@
 <!-- Driftwood, seen from above, lying horizontally and drifting RIGHT (logs on vertical lanes are this
      same image rotated 90 degrees, which also makes them face their direction of travel). Drawn at 8x
-     (368x128) of the game's 46x16; the hitbox is this whole rectangle, so the log fills it. A tree-ring
-     cut at the back end, a jagged broken front end pushing a little foam, bark grooves, knots, a branch
-     stub, moss, and a small turtle hitching a ride. -->
+     (368x128) of the game's 46x16; the hitbox is this whole rectangle, so the log fills it. A whole,
+     cleanly cut log: tree-ring faces at both ends, bark grooves, knots, a branch stub, moss, and a
+     little foam where the front end pushes through the water. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="368" height="128" viewBox="0 0 368 128">
   <g stroke-linejoin="round" stroke-linecap="round">
     <!-- branch stub sticking up and back -->
     <path d="M150 34 L128 6 L140 2 L164 30 Z" fill="#7a4e2d" stroke="#2b1a0e" stroke-width="6"/>
-    <!-- log body, broken jagged front end on the right -->
-    <path d="M34 18 L300 14 L320 30 L340 22 L334 46 L358 58 L334 72 L346 96 L318 92 L300 114 L34 110 Q14 64 34 18 Z" fill="#8a5a35" stroke="#2b1a0e" stroke-width="7"/>
+    <!-- log body between the two cut ends -->
+    <path d="M34 18 L328 18 L328 110 L34 110 Z" fill="#8a5a35" stroke="#2b1a0e" stroke-width="7"/>
     <!-- bark grooves along the length -->
     <g fill="none" stroke="#653f22" stroke-width="5">
-      <path d="M50 36 Q140 30 230 36 T300 34"/>
-      <path d="M46 62 Q150 56 250 64 T320 62"/>
-      <path d="M50 90 Q130 96 220 88 T300 92"/>
+      <path d="M50 36 Q140 30 230 36 T320 34"/>
+      <path d="M46 62 Q150 56 250 64 T322 62"/>
+      <path d="M50 90 Q130 96 220 88 T320 92"/>
     </g>
-    <path d="M60 30 Q140 24 220 28" fill="none" stroke="#b07a4c" stroke-width="4"/>
+    <path d="M60 30 Q140 24 220 28 T310 28" fill="none" stroke="#b07a4c" stroke-width="4"/>
     <!-- knots -->
     <ellipse cx="226" cy="76" rx="12" ry="8" fill="#5b371c" stroke="#2b1a0e" stroke-width="3"/>
     <ellipse cx="226" cy="76" rx="5" ry="3" fill="#8a5a35"/>
     <ellipse cx="96" cy="46" rx="8" ry="5" fill="#5b371c"/>
+    <ellipse cx="168" cy="82" rx="10" ry="6" fill="#5b371c" stroke="#2b1a0e" stroke-width="3"/>
+    <ellipse cx="168" cy="82" rx="4" ry="2.5" fill="#8a5a35"/>
     <!-- moss -->
     <path d="M262 30 Q276 18 294 24 Q298 38 280 42 Q266 42 262 30 Z" fill="#5f9e47"/>
     <path d="M60 94 Q72 84 90 90 Q90 102 74 104 Q62 102 60 94 Z" fill="#5f9e47"/>
-    <!-- cut end with tree rings (back, left) -->
+    <path d="M178 40 Q192 30 210 36 Q212 48 196 50 Q182 50 178 40 Z" fill="#5f9e47"/>
+    <path d="M186 40 Q196 35 206 39" fill="none" stroke="#86c264" stroke-width="3"/>
+    <!-- cut ends with tree rings, back (left) and front (right) -->
     <ellipse cx="34" cy="64" rx="22" ry="46" fill="#d9a86a" stroke="#2b1a0e" stroke-width="7"/>
     <g fill="none" stroke="#a8743f" stroke-width="3.5">
       <ellipse cx="34" cy="64" rx="15" ry="33"/><ellipse cx="34" cy="64" rx="9" ry="20"/><ellipse cx="34" cy="64" rx="3" ry="8"/>
     </g>
     <path d="M34 64 L50 30" stroke="#7a4e2d" stroke-width="3"/>
-    <!-- turtle hitching a ride, facing the way the log drifts -->
-    <g transform="translate(150 64)">
-      <ellipse cx="-30" cy="-22" rx="9" ry="6" fill="#6fb35a" stroke="#1f3a17" stroke-width="3"/>
-      <ellipse cx="-30" cy="22" rx="9" ry="6" fill="#6fb35a" stroke="#1f3a17" stroke-width="3"/>
-      <ellipse cx="22" cy="-24" rx="9" ry="6" fill="#6fb35a" stroke="#1f3a17" stroke-width="3"/>
-      <ellipse cx="22" cy="24" rx="9" ry="6" fill="#6fb35a" stroke="#1f3a17" stroke-width="3"/>
-      <path d="M-44 0 L-54 -4 L-54 4 Z" fill="#6fb35a" stroke="#1f3a17" stroke-width="3"/>
-      <ellipse cx="46" cy="0" rx="13" ry="11" fill="#6fb35a" stroke="#1f3a17" stroke-width="3"/>
-      <circle cx="51" cy="-5" r="2.6" fill="#111"/><circle cx="51" cy="5" r="2.6" fill="#111"/>
-      <ellipse cx="0" cy="0" rx="40" ry="30" fill="#3f8f4a" stroke="#1f3a17" stroke-width="5"/>
-      <g fill="#5fb06a" stroke="#1f3a17" stroke-width="2.5">
-        <polygon points="-10,-12 10,-12 18,0 10,12 -10,12 -18,0"/>
-        <polygon points="-24,-22 -10,-14 -16,-2 -32,-6"/>
-        <polygon points="24,-22 10,-14 16,-2 32,-6"/>
-        <polygon points="-24,22 -10,14 -16,2 -32,6"/>
-        <polygon points="24,22 10,14 16,2 32,6"/>
-      </g>
+    <ellipse cx="328" cy="64" rx="22" ry="46" fill="#d9a86a" stroke="#2b1a0e" stroke-width="7"/>
+    <g fill="none" stroke="#a8743f" stroke-width="3.5">
+      <ellipse cx="328" cy="64" rx="15" ry="33"/><ellipse cx="328" cy="64" rx="9" ry="20"/><ellipse cx="328" cy="64" rx="3" ry="8"/>
     </g>
+    <path d="M328 64 L314 96" stroke="#7a4e2d" stroke-width="3"/>
     <!-- foam pushed by the front end -->
     <g fill="none" stroke="#ffffff" stroke-width="5" opacity="0.8">
-      <path d="M352 30 Q362 40 360 52"/>
-      <path d="M352 98 Q362 88 360 76"/>
+      <path d="M356 26 Q366 40 364 54"/>
+      <path d="M356 102 Q366 88 364 74"/>
     </g>
   </g>
 </svg>

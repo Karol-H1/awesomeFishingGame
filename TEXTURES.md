@@ -89,7 +89,7 @@ recognizable: thin minnow, chunky bass, whiskered catfish.
 | `gardenRockTexture` | rock garden boulder (pink blossoms) | 52 x 52 | circle, radius 26. **done** — `garden-rock-1.svg` |
 | `gardenRock2Texture` | rock garden boulder (white daisies) | 52 x 52 | same. **done** — `garden-rock-2.svg` |
 | `gardenRock3Texture` | rock garden boulder (purple bell-flowers, a bee) | 52 x 52 | same. **done** — `garden-rock-3.svg` |
-| `driftwoodTexture` | floating log, lying flat | 46 x 16 | 46 x 16 rectangle. **done** — `driftwood.svg`: weathered log drifting RIGHT (tree-ring cut at the back, jagged broken front pushing foam, bark grooves, knots, branch stub, moss) with a turtle riding it. Fills its hitbox |
+| `driftwoodTexture` | floating log, lying flat | 46 x 16 | 46 x 16 rectangle. **done** — `driftwood.svg`: whole, cleanly cut log drifting RIGHT (tree-ring faces at both ends, bark grooves, knots, branch stub, moss, a little foam at the front end). The first version's broken-off front end and riding turtle were removed on request. Fills its hitbox |
 
 - Rocks are seen from above and rotated randomly, so any orientation
   should look fine.

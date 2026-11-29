@@ -1375,6 +1375,12 @@
       3000 spawn picks never in a garden. Screenshots of both gardens,
       the flowers up close, and the minimap.
 
+## Done (v57)
+- [x] Driftwood redrawn on request: the front end no longer looks broken
+      off (both ends are clean tree-ring cuts) and the turtle is gone;
+      an extra knot and moss patch fill the middle. Verified in game:
+      loaded from file, hitbox still 46x16.
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the
