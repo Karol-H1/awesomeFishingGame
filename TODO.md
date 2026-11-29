@@ -1186,6 +1186,18 @@
       one. Screenshots show both walls in game and both gardens on the
       minimap at 667x375.
 
+## Done (v46)
+- [x] Garden boulders now deal damage like normal rocks (shared
+      `hitObstacle()` cooldown: 5 on contact, 5/sec while pressed).
+      Reported from a phone test: a boat trapped in a garden nearly
+      soft-locked, since harmless boulders meant it could never sink,
+      and touch devices only get the Restart button after sinking.
+- [x] Verified at 667x375 with touch: a level-5 boat inside the
+      top-left garden rammed a boulder until it sank (225 -> 0), and the
+      Restart button appeared. After restarting, pressing against a
+      boulder went 100, 95, 90, 85 at 1-second steps and stopped as soon
+      as it let go.
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the

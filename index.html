@@ -360,15 +360,15 @@ function hullWidth(level) { return HITBOX_H * hullScale(level); } // 18, 20.2, 2
 // resolveGardenCollisions() treats the boat as a circle exactly
 // hullWidth() across: angle doesn't matter, round boulders nudge you
 // into a gap you're close to, and a gap either fits or it doesn't.
-// Garden boulders are harmless (no damage) — brushing them while
-// threading a gap shouldn't hurt in the one place meant to be safe.
+// Garden boulders deal damage like normal rocks (see the end of
+// resolveGardenCollisions() for why they're not harmless).
 //
 // The outer wall's far edge stays clear of every driftwood lane: in the
 // top-left, its lowest boulder edge is 130px from the nearest log's
 // edge (lane at y fraction 0.30); every lane is at least that far from
 // both gardens (measured).
 const GARDEN_ROCK_RADIUS = 26; // rockTexture (ROCK_RADIUS 20) drawn at 1.3x
-const GARDEN_ROCK_TINT = 0xa9b79f; // a mossy gray-green, to set garden boulders apart from damaging rocks
+const GARDEN_ROCK_TINT = 0xa9b79f; // a mossy gray-green, so the garden reads as its own area
 const GARDEN_GAPS = {
   c: 4, // closed: narrower than any hull
   1: (hullWidth(1) + hullWidth(2)) / 2, // ~21.2
@@ -2481,6 +2481,7 @@ class MainScene extends Phaser.Scene {
 
     let x = this.boat.x, y = this.boat.y;
     let hits = overlapping(x, y);
+    const touched = hits.length > 0;
     if (hits.length === 1) {
       const { rock, d } = hits[0];
       if (d > 0) {
@@ -2505,6 +2506,12 @@ class MainScene extends Phaser.Scene {
     }
     if (x !== this.boat.x || y !== this.boat.y) this.boat.setPosition(x, y);
     if (overlapping(x, y).length === 0) this.lastGardenSafePos = { x, y };
+    // Garden boulders hurt like any other rock, sharing hitObstacle()'s
+    // 1-second cooldown: 5 damage on contact, then once a second while
+    // pressed against one. Originally harmless, but then a boat trapped
+    // inside (e.g. after buying Hull upgrades in there) couldn't sink,
+    // and on a phone sinking is the only way to reach the Restart button.
+    if (touched) this.hitObstacle();
   }
 
   drawHealthBar() {

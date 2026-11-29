@@ -145,8 +145,12 @@ the boat contained.
   So the inner area is reachable at hull level 3 or below, and it's
   deeper than the longest hook range (275) from outside the outer wall,
   so a big boat parked outside can't hook boats in there. Garden
-  boulders are harmless (no damage) and use a different collision
-  check than everything else: the boat counts as a circle exactly as
+  boulders hurt like normal rocks (5 on contact, then 5 per second
+  while pressed against one) — they started out harmless, but a boat
+  trapped inside (e.g. after buying Hull upgrades in there) then had no
+  way to sink, and on a phone sinking is the only way to reach the
+  Restart button. They do use a different collision check than
+  everything else: the boat counts as a circle exactly as
   wide as its hull, so the angle you approach at doesn't matter and
   round boulders nudge you into a gap you're close to. Gap widths sit
   halfway between two hull levels' widths, so it's exact: a gap fits
