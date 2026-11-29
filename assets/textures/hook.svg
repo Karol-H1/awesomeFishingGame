@@ -1,0 +1,25 @@
+<!-- The hook, shown as a bobber seen from above (with a small gold hook charm), so it's easy to spot
+     on the water. Drawn at 8x (144x144) of the game's 18x18. Also used as the phone hook-button icon. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <defs>
+    <clipPath id="bob"><circle cx="70" cy="70" r="40"/></clipPath>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- little water ring around the bobber -->
+    <circle cx="70" cy="70" r="58" fill="none" stroke="#bff0ff" stroke-width="7" opacity="0.55"/>
+    <!-- gold hook charm hanging off the lower right -->
+    <path d="M100 98 L112 110 Q122 122 112 130 Q102 136 96 126" fill="none" stroke="#3a2a10" stroke-width="13"/>
+    <path d="M100 98 L112 110 Q122 122 112 130 Q102 136 96 126" fill="none" stroke="#ffcc3d" stroke-width="6"/>
+    <path d="M96 126 L104 120" stroke="#ffcc3d" stroke-width="5"/>
+    <!-- bobber: split red / white -->
+    <circle cx="70" cy="70" r="40" fill="#f6f2ea"/>
+    <g clip-path="url(#bob)">
+      <path d="M20 120 L120 20 L20 20 Z" fill="#e8382d"/>
+    </g>
+    <circle cx="70" cy="70" r="40" fill="none" stroke="#2b160c" stroke-width="7"/>
+    <!-- shine -->
+    <path d="M44 52 Q50 40 62 36" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.8"/>
+    <!-- yellow tip in the middle -->
+    <circle cx="70" cy="70" r="12" fill="#ffd23f" stroke="#2b160c" stroke-width="5"/>
+  </g>
+</svg>

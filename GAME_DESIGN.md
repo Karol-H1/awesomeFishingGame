@@ -216,6 +216,13 @@ the boat contained.
   can watch it rotate with the boat in real time.
 
 ## Hook
+- Looks: the hook is a red and white bobber with a gold hook charm. The
+  fishing line is a pale curve from the rod tip at the front of the
+  boat, sagging to one side as it flies out, pulling taut while reeling
+  in, swaying slightly, with a faint shadow so it reads on the water.
+  A ripple ring splashes where the hook lands and where it hooks a
+  fish. The line and bobber draw above swimming fish; a caught fish
+  rides on top of the bobber.
 - Click anywhere to cast the hook from the boat toward the clicked
   point. It travels out, then automatically returns to the boat's
   current position (which may have moved while the hook was out).

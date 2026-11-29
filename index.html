@@ -252,6 +252,11 @@ const WATER_BOTTOM = WORLD_HEIGHT - BORDER;
 // Render depth — fish swim underneath the boat rather than on top of it.
 const DEPTH_FISH = 1;
 const DEPTH_BOAT = 2;
+// The fishing line and hook draw above swimming fish (so a cast is never
+// hidden by one) but under boats, and a caught fish rides on top of the hook.
+const DEPTH_LINE = 1.4;
+const DEPTH_HOOK = 1.5;
+const DEPTH_CAUGHT_FISH = 1.6;
 const DEPTH_TOUCH_UI = 10; // HUD sits above everything — every screen-space HUD element uses this or higher
 
 // Canoe texture dimensions (the baked pixel art itself — left at full
@@ -346,6 +351,18 @@ const HOOK_ARRIVE_DIST = 4;  // snap-to-target threshold, avoids jitter on the l
 const HOOK_RANGE = 125;      // starting max cast distance — "increase hook range" is an upgrade, see UPGRADE_RANGE_INCREMENT
 const HOOK_RANGE_COLOR = 0xffffff;
 const HOOK_RANGE_ALPHA = 0.2;
+
+// Fishing line (see drawFishingLine()). It leaves the boat from the rod
+// tip — this far ahead of and to the side of the boat's center, before
+// hull scaling; matches where the rowboat's rod ends — and sags in a
+// curve that pulls tighter while reeling in, with a slight sway.
+const ROD_TIP_FORWARD = 32;
+const ROD_TIP_SIDE = -4;
+const LINE_SAG_FRACTION = 0.14;  // sag as a fraction of the line's length...
+const LINE_SAG_MAX = 18;         // ...capped at this many px
+const LINE_SAG_REELING = 0.35;   // sag multiplier while the hook is coming back (taut)
+const LINE_COLOR = 0xf2f6ff;
+const SPLASH_MS = 450;           // ripple ring where the hook lands or catches something
 
 // Range-triggered camera zoom: the range circle is drawn in world pixels
 // (drawHookRange()), so on a world bigger than the viewport, a big enough
@@ -501,6 +518,7 @@ const JOYSTICK_STICK_RADIUS = Math.round(26 * TOUCH_UI_SCALE);
 const JOYSTICK_DEADZONE = Math.round(12 * TOUCH_UI_SCALE);     // pixels of drag before movement kicks in, avoids jitter near center
 const HOOK_BUTTON_MARGIN = Math.round(100 * TOUCH_UI_SCALE);   // distance from the bottom-right corner to the button's center
 const HOOK_BUTTON_RADIUS = Math.round(48 * TOUCH_UI_SCALE);
+const HOOK_BUTTON_ICON_SIZE = Math.round(70 * TOUCH_UI_SCALE); // the bobber icon inside the hook button (the bobber fills about half its image)
 
 // Fish
 const LAKE_W = WATER_RIGHT - WATER_LEFT;
@@ -668,7 +686,7 @@ const OUCH_TEXT_OFFSET_Y = -34; // a bit higher than the shark-attack text so th
 // multiple with the same aspect ratio — and nothing about gameplay
 // (hitboxes, scaling, physics) changes. Any key without a file, or whose
 // file fails to load, falls back to its built-in code drawing.
-const HOOK_TEX_SIZE = 14;
+const HOOK_TEX_SIZE = 18; // the hook is drawn as a bobber, see hook.svg
 const WATER_TILE_SIZE = 256; // seamless tile, repeated across the whole lake (256 rather than 128 so the repeat is less obvious)
 const BOAT_TIER_TEXTURES = ['boatTier0Texture', 'boatTier1Texture', 'boatTier2Texture']; // hull levels 0-1, 2-3, 4-5
 function boatTextureKey(hullLevel) {
@@ -690,7 +708,7 @@ const TEXTURE_SPECS = [
   { key: 'rockTexture', w: ROCK_RADIUS * 2, h: ROCK_RADIUS * 2, file: null },
   { key: 'gardenRockTexture', w: GARDEN_ROCK_RADIUS * 2, h: GARDEN_ROCK_RADIUS * 2, file: null },
   { key: 'driftwoodTexture', w: DRIFTWOOD_LEN, h: DRIFTWOOD_WIDTH, file: null },
-  { key: 'hookTexture', w: HOOK_TEX_SIZE, h: HOOK_TEX_SIZE, file: null },
+  { key: 'hookTexture', w: HOOK_TEX_SIZE, h: HOOK_TEX_SIZE, file: 'assets/textures/hook.svg' },
   { key: 'waterTileTexture', w: WATER_TILE_SIZE, h: WATER_TILE_SIZE, res: TILE_RES, file: 'assets/textures/water.svg' },
   { key: 'shoreTexture', w: SHORE_TILE_W, h: SHORE_DEPTH, res: TILE_RES, file: 'assets/textures/shore.svg' },
   { key: 'shoreCornerTexture', w: SHORE_CORNER_SIZE, h: SHORE_CORNER_SIZE, res: TILE_RES, file: 'assets/textures/shore-corner.svg' },
@@ -1337,10 +1355,11 @@ class MainScene extends Phaser.Scene {
     // chases the boat's current position (which may have moved) back.
     this.hook = this.add.image(this.boat.x, this.boat.y, 'hookTexture');
     this.hook.setScale(WORLD_OBJECT_SCALE);
+    this.hook.setDepth(DEPTH_HOOK);
     this.hook.setVisible(false);
     this.hookState = 'idle';
     this.hookTarget = { x: 0, y: 0 };
-    this.hookGraphics = this.add.graphics();
+    this.hookGraphics = this.add.graphics().setDepth(DEPTH_LINE);
 
     // Faint circle around the boat marking max cast distance — redrawn
     // each frame in update() since it has to track the boat's position.
@@ -1703,9 +1722,9 @@ class MainScene extends Phaser.Scene {
     // player making it.
     const hookSprite = this.add.image(pos.x, pos.y, 'hookTexture');
     hookSprite.setScale(WORLD_OBJECT_SCALE);
-    hookSprite.setDepth(DEPTH_BOAT);
+    hookSprite.setDepth(DEPTH_HOOK);
     hookSprite.setVisible(false);
-    const hookGraphics = this.add.graphics();
+    const hookGraphics = this.add.graphics().setDepth(DEPTH_LINE);
 
     // World objects spawned after create()'s one-time HUD/world camera split.
     this.uiCamera.ignore([sprite, label, healthBarGraphics, hookSprite, hookGraphics]);
@@ -1777,8 +1796,9 @@ class MainScene extends Phaser.Scene {
       if (hookPos && !data.sunk) {
         remote.hookSprite.setPosition(hookPos.x, hookPos.y);
         remote.hookSprite.setVisible(true);
-        remote.hookGraphics.lineStyle(2, 0x3a2a1a, 0.8);
-        remote.hookGraphics.lineBetween(sprite.x, sprite.y, hookPos.x, hookPos.y);
+        // We don't know whether they're casting or reeling in, so it's
+        // always drawn with the casting sag.
+        this.drawFishingLine(remote.hookGraphics, sprite, scale, hookPos.x, hookPos.y, false);
       } else {
         remote.hookSprite.setVisible(false);
       }
@@ -2109,7 +2129,7 @@ class MainScene extends Phaser.Scene {
     hookButtonGraphics.fillCircle(hx, hy, HOOK_BUTTON_RADIUS);
     hookButtonGraphics.lineStyle(2, 0xffffff, 0.6);
     hookButtonGraphics.strokeCircle(hx, hy, HOOK_BUTTON_RADIUS);
-    this.add.image(hx, hy, 'hookTexture').setScale(2.5 * TOUCH_UI_SCALE / TEXTURE_RES).setDepth(DEPTH_TOUCH_UI + 1).setScrollFactor(0);
+    this.add.image(hx, hy, 'hookTexture').setScale(HOOK_BUTTON_ICON_SIZE / (HOOK_TEX_SIZE * TEXTURE_RES)).setDepth(DEPTH_TOUCH_UI + 1).setScrollFactor(0);
 
     const hookZone = this.add.zone(hx, hy, HOOK_BUTTON_RADIUS * 2, HOOK_BUTTON_RADIUS * 2).setScrollFactor(0);
     hookZone.setInteractive();
@@ -2241,6 +2261,7 @@ class MainScene extends Phaser.Scene {
       if (this.hookState === 'out') {
         this.hook.setPosition(this.hookTarget.x, this.hookTarget.y);
         this.hookState = 'returning';
+        this.spawnSplash(this.hook.x, this.hook.y);
       } else {
         this.hookState = 'idle';
         this.hook.setVisible(false);
@@ -2258,9 +2279,51 @@ class MainScene extends Phaser.Scene {
 
     this.hookGraphics.clear();
     if (this.hookState !== 'idle') {
-      this.hookGraphics.lineStyle(2, 0x3a2a1a, 0.8);
-      this.hookGraphics.lineBetween(this.boat.x, this.boat.y, this.hook.x, this.hook.y);
+      this.drawFishingLine(this.hookGraphics, this.boat, hullScale(this.hullLevel), this.hook.x, this.hook.y, this.hookState === 'returning');
     }
+  }
+
+  // The fishing line from a boat's rod tip to its hook, shared by our own
+  // boat and remote ones: a quadratic curve sagging to one side (less
+  // while reeling in), swaying slightly over time, with a faint shadow
+  // under it so it reads on the water.
+  drawFishingLine(g, boat, scale, hookX, hookY, reeling) {
+    const c = Math.cos(boat.rotation), sn = Math.sin(boat.rotation);
+    const fx = ROD_TIP_FORWARD * scale, sy = ROD_TIP_SIDE * scale;
+    const x0 = boat.x + fx * c - sy * sn, y0 = boat.y + fx * sn + sy * c;
+    const dx = hookX - x0, dy = hookY - y0;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 1) return;
+    const sway = 1 + 0.15 * Math.sin(this.time.now / 300);
+    const sag = Math.min(len * LINE_SAG_FRACTION, LINE_SAG_MAX) * (reeling ? LINE_SAG_REELING : 1) * sway;
+    const cx = (x0 + hookX) / 2 - (dy / len) * sag, cy = (y0 + hookY) / 2 + (dx / len) * sag;
+    const points = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12, u = 1 - t;
+      points.push({ x: u * u * x0 + 2 * u * t * cx + t * t * hookX, y: u * u * y0 + 2 * u * t * cy + t * t * hookY });
+    }
+    g.lineStyle(2.5, 0x0b2540, 0.25);
+    g.strokePoints(points.map((pt) => ({ x: pt.x + 2, y: pt.y + 2 })));
+    g.lineStyle(1.5, LINE_COLOR, 0.9);
+    g.strokePoints(points);
+  }
+
+  // A ripple ring that grows and fades where the hook hits the water.
+  spawnSplash(x, y) {
+    const g = this.add.graphics().setDepth(DEPTH_LINE);
+    this.uiCamera.ignore(g);
+    this.tweens.addCounter({
+      from: 0, to: 1, duration: SPLASH_MS, ease: 'Sine.easeOut',
+      onUpdate: (tween) => {
+        const t = tween.getValue();
+        g.clear();
+        g.lineStyle(2, 0xffffff, 0.8 * (1 - t));
+        g.strokeCircle(x, y, 4 + 14 * t);
+        g.lineStyle(1.5, 0xbff0ff, 0.6 * (1 - t));
+        g.strokeCircle(x, y, 2 + 7 * t);
+      },
+      onComplete: () => g.destroy()
+    });
   }
 
   catchFish(fish) {
@@ -2284,6 +2347,8 @@ class MainScene extends Phaser.Scene {
       else fish.setTint(fish.kindDef.caughtTint);
       fish.setAlpha(1);
     }
+    fish.setDepth(DEPTH_CAUGHT_FISH);
+    this.spawnSplash(fish.x, fish.y);
     this.hookedFish = fish;
     this.hookState = 'returning';
 

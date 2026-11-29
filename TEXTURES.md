@@ -101,7 +101,7 @@ recognizable: thin minnow, chunky bass, whiskered catfish.
 
 | Key | What | Size | Notes |
 |---|---|---|---|
-| `hookTexture` | fishing hook | 14 x 14 | also shown 2.5x bigger as the phone's hook-button icon |
+| `hookTexture` | the hook (drawn as a bobber) | 18 x 18 | **done** — `hook.svg`: red/white bobber seen from above, yellow tip, gold hook charm, faint water ring. Also the phone hook-button icon (shown at `HOOK_BUTTON_ICON_SIZE`) |
 | `waterTileTexture` | water | 256 x 256 | **done** — `water.svg`: flat blue, sparse cartoon wave crests and sparkles. **Must tile seamlessly**: repeated across the whole lake |
 | `shoreTexture` | shore strip | 512 x 88 | **done** — `shore.svg`: the TOP edge (grass at the top, lake below), repeated along every edge and rotated. Grass 0-40 with round treetops and flowers, sand 40-60 with shells, pebbles, a starfish and a crab, then foam and a fading shallow-water band 60-88 painted over the lake. **Must tile left-to-right**; keep trees and decorations away from the left/right edges |
 | `shoreCornerTexture` | shore corner | 120 x 120 | **done** — `shore-corner.svg`: the TOP-LEFT corner (rotated for the others): the 88 x 88 corner square plus trees overhanging where the strips end, and a lighthouse |
@@ -121,6 +121,7 @@ These are drawn directly in code and have no image to replace. Ask if
 you want art for one; each needs a code change first:
 
 - health bars, the hook-range circle, the minimap
+- the fishing line and splash ripples (drawn per frame; style constants `LINE_*`, `ROD_TIP_*`, `SPLASH_MS`)
 - HUD panels, shop buttons, joystick and hook button backgrounds
 - text (nicknames, "+N" popups, "Ouch", "Shark Attack")
 

@@ -1288,8 +1288,24 @@
       turn the corner cleanly, the lighthouse sits on the point, trees
       hide where strips end) and the top-left rock garden all look
       right; the shoreline physics are unchanged.
-- [ ] Next: the hook and fishing line (requested after water and
-      beaches).
+- [x] Next: the hook and fishing line — done in v52.
+
+## Done (v52)
+- [x] Hook and fishing line. The hook is now a bobber (`hook.svg`: red
+      and white, yellow tip, gold hook charm; 18x18, up from 14), also
+      used as the phone hook-button icon (`HOOK_BUTTON_ICON_SIZE`). The
+      line (`drawFishingLine()`, shared with remote boats) leaves from
+      the rod tip at the bow instead of the boat's center, is pale with
+      a faint shadow instead of dark brown, and is a sagging quadratic
+      curve that pulls taut while reeling in and sways slightly.
+      `spawnSplash()` draws a ripple ring where the hook lands and where
+      it hooks a fish. New depths: line and hook above swimming fish,
+      caught fish above the hook.
+- [x] Verified in game: hook loaded from its file; own cast showed the
+      curved line from the rod tip to the bobber; a remote boat's line
+      drew the same way; a catch put the fish (true colors) above the
+      bobber with a splash ring and a taut line; the hook-button icon
+      was enlarged after the first look showed it too small.
 
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
