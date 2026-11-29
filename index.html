@@ -412,7 +412,12 @@ const FISH_VALUE_TEXT_MS = 900; // how long the "+N" popup floats above the boat
 // regular fish.
 const SHARK_MAX = 5; // up from 2, roughly matching the bigger world's area
 const SHARK_SPAWN_INTERVAL_MS = 30000;
-const SHARK_DAMAGE_PERCENT = 20;
+const SHARK_DAMAGE_PERCENT = 20; // at hull level 0 — see SHARK_DAMAGE_PER_HULL_LEVEL
+// Extra shark damage per Hull upgrade level (20, 25, ... 45 at level 5).
+// Matches HULL_HEALTH_PER_LEVEL's 25 so a shark always takes exactly
+// 20% of the boat's max health: a bigger hull shrugs off rocks and
+// hooks, but not sharks.
+const SHARK_DAMAGE_PER_HULL_LEVEL = 5;
 const SHARK_STUN_MS = 1000;
 const SHARK_STUN_TINT = 0xff6666;
 const SHARK_TEX_W = 48; // baked texture size, left unscaled — see addFish()'s setScale(WORLD_OBJECT_SCALE)
@@ -2059,7 +2064,7 @@ class MainScene extends Phaser.Scene {
     this.fish = this.fish.filter((f) => f !== this.hookedFish);
     this.hookedFish = null;
     this.stunnedUntil = this.time.now + SHARK_STUN_MS;
-    this.applyDamage(SHARK_DAMAGE_PERCENT);
+    this.applyDamage(SHARK_DAMAGE_PERCENT + this.hullLevel * SHARK_DAMAGE_PER_HULL_LEVEL);
   }
 
   // Both of these only decide *whether* a new fish should exist, then

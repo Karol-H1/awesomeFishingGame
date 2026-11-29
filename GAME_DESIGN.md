@@ -104,8 +104,8 @@ the boat contained.
 ## Health
 - Boat starts at 100 health. Max health can rise to 225 with the Hull
   upgrade (see Upgrade shop). Damage is in fixed points, not a
-  percentage of max (a rock is always 5, a shark 20, a player's hook
-  10), which is what makes extra max health worth buying.
+  percentage of max (a rock is always 5, a player's hook 10; sharks
+  are the exception, scaling with hull level — see Sharks), which is what makes extra max health worth buying.
 - A health bar floats just below the boat at all times, sized to
   never exceed the boat's own length (it grows with a bigger hull) and
   showing health as a fraction of the boat's own max. It doesn't rotate with the boat
@@ -267,8 +267,12 @@ the boat contained.
   (rather than just turning opaque like a regular fish) and rides the
   hook back to the boat the same way.
 - Delivery is a punishment, not a reward: when the shark sprite
-  reaches the boat, it deals 20% damage and stuns the boat (controls
-  locked, boat tinted red) for 1 second. No fish is added to the count.
+  reaches the boat, it deals 20 damage plus 5 per Hull upgrade level
+  (20, 25, ... 45 at level 5) and stuns the boat (controls locked,
+  boat tinted red) for 1 second. No fish is added to the count. The
+  extra 5 per level matches the Hull's +25 max health per level, so a
+  shark always takes exactly 20% of your max health: a bigger hull
+  shrugs off rocks and hooks, but not sharks.
 - While stunned, a "Shark Attack" callout appears above the boat, for
   exactly as long as the stun lasts.
 

@@ -1152,6 +1152,15 @@
       a record with no `hullLevel` were all accepted; `hullLevel` 6 and
       health 226 were rejected. Test record removed afterwards.
 
+## Done (v44)
+- [x] Shark damage scales with hull level: `SHARK_DAMAGE_PERCENT` (20)
+      + `hullLevel * SHARK_DAMAGE_PER_HULL_LEVEL` (5), so 20 -> 45 at
+      level 5 — always exactly 20% of max health, since the hull adds
+      25 max health per level. Requested after the v43 phone test.
+- [x] Verified: a shark delivered at each hull level 0-5 dealt
+      20/25/30/35/40/45 damage against max health 100/125/.../225
+      (20% every time).
+
 ## Next: rock garden
 - [ ] A rock garden somewhere on the map with gaps only small (low hull
       level) boats can fit through — a refuge from big boats. Requested
