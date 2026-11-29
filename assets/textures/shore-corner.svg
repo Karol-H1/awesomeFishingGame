@@ -1,0 +1,31 @@
+<!-- Shore corner, TOP-LEFT orientation, 120x120: the 88x88 corner square (grass, sand L, shallow water) plus trees overhanging the strip ends, and a lighthouse. The game rotates it for the other corners. Generated. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<defs>
+<linearGradient id="shallowV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe6f2" stop-opacity="0.6"/><stop offset="1" stop-color="#8fe6f2" stop-opacity="0"/></linearGradient>
+<linearGradient id="shallowH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fe6f2" stop-opacity="0.6"/><stop offset="1" stop-color="#8fe6f2" stop-opacity="0"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="88" height="60" fill="#57a63c"/>
+<rect x="0" y="0" width="60" height="88" fill="#57a63c"/>
+<path d="M40 40 L88 40 L88 60 L60 60 L60 88 L40 88 Z" fill="#f3d48c"/>
+<path d="M40 88 L40 40 L88 40" fill="none" stroke="#c99f55" stroke-width="1.5"/>
+<path d="M55 88 L55 55 L88 55 L88 60 L60 60 L60 88 Z" fill="#e0b96f"/>
+<g transform="translate(50 74) rotate(20)"><path d="M0 3 L-4 -2 Q0 -5 4 -2 Z" fill="#f7b5aa" stroke="#b86b5e" stroke-width="1"/><path d="M0 3 L-2 -3 M0 3 L0 -4 M0 3 L2 -3" stroke="#b86b5e" stroke-width="0.7"/></g>
+<ellipse cx="76" cy="48" rx="2" ry="1.5" fill="#a8a39a" stroke="#7b766d" stroke-width="0.8"/>
+<rect x="60" y="60" width="28" height="28" fill="url(#shallowV)"/>
+<rect x="60" y="60" width="28" height="28" fill="url(#shallowH)"/>
+<path d="M88 61.5 L61.5 61.5 L61.5 88" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.9"/>
+<ellipse cx="107.0" cy="14.0" rx="14.0" ry="12.6" fill="#245c22" opacity="0.5"/><circle cx="104.0" cy="10.0" r="14.0" fill="#2f7d32" stroke="#1b4a1d" stroke-width="2"/><circle cx="99.8" cy="5.8" r="7.7" fill="#45a047"/><circle cx="98.1" cy="4.1" r="2.8" fill="#6cc15a"/>
+<ellipse cx="13.0" cy="108.0" rx="14.0" ry="12.6" fill="#245c22" opacity="0.5"/><circle cx="10.0" cy="104.0" r="14.0" fill="#2f7d32" stroke="#1b4a1d" stroke-width="2"/><circle cx="5.8" cy="99.8" r="7.7" fill="#45a047"/><circle cx="4.1" cy="98.1" r="2.8" fill="#6cc15a"/>
+<ellipse cx="59.0" cy="16.0" rx="11.0" ry="9.9" fill="#245c22" opacity="0.5"/><circle cx="56.0" cy="12.0" r="11.0" fill="#2f7d32" stroke="#1b4a1d" stroke-width="2"/><circle cx="52.7" cy="8.7" r="6.1" fill="#45a047"/><circle cx="51.4" cy="7.4" r="2.2" fill="#6cc15a"/>
+<ellipse cx="15.0" cy="62.0" rx="11.0" ry="9.9" fill="#245c22" opacity="0.5"/><circle cx="12.0" cy="58.0" r="11.0" fill="#2f7d32" stroke="#1b4a1d" stroke-width="2"/><circle cx="8.7" cy="54.7" r="6.1" fill="#45a047"/><circle cx="7.4" cy="53.4" r="2.2" fill="#6cc15a"/>
+<circle cx="22" cy="22" r="21" fill="#fff6b0" opacity="0.35"/>
+<circle cx="25" cy="26" r="15" fill="#245c22" opacity="0.45"/>
+<circle cx="22" cy="22" r="15" fill="#f4f1e8" stroke="#2b160c" stroke-width="2"/>
+<circle cx="22" cy="22" r="11.5" fill="#e0412f"/>
+<circle cx="22" cy="22" r="8" fill="#f4f1e8"/>
+<circle cx="22" cy="22" r="5.5" fill="#2b2d35" stroke="#2b160c" stroke-width="1"/>
+<circle cx="22" cy="22" r="3.2" fill="#ffd23f"/>
+<path d="M22 22 L62 48 L48 62 Z" fill="#fff6b0" opacity="0.3"/>
+</g>
+</svg>

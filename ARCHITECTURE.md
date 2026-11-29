@@ -16,6 +16,7 @@
 index.html          - The entire game: HTML shell + Phaser game code
 database.rules.json  - Firebase Realtime Database security rules (pasted into the console)
 TEXTURES.md          - Art brief: every texture's key, size, facing, and hitbox
+tools/               - make_shore_svgs.py: generates the water/shore/corner SVGs
 assets/textures/     - Real art files (PNG/SVG), hooked up in TEXTURE_SPECS
 GAME_DESIGN.md       - What the game is and what's in/out of scope
 ARCHITECTURE.md      - This file
@@ -343,6 +344,28 @@ the sprite toward those targets every frame instead:
   texture and swap to `sharkTexture` when caught.
 - Phaser's loader rejects `data:` URIs (it waits forever on them), so
   `file` must be a real path.
+
+## Shore and water
+- Water is one `TileSprite` over the whole world (`waterTileTexture`,
+  256x256). The shore ring is four rotated `TileSprite` strips of
+  `shoreTexture` (the top edge's strip; grass outward, lake inward),
+  each stopping at the `SHORE_DEPTH` (88) corner squares, plus a
+  `shoreCornerTexture` image rotated into each corner with its origin
+  on the world corner. See `createShore()`. This replaced a live
+  Graphics object of a few hundred shapes, which Phaser redraws every
+  frame; tiles are cheap however much detail the art has.
+- Strip lengths aren't multiples of the tile width, so a strip's pattern
+  gets cut off where it meets a corner. The corner texture is bigger
+  than its square (120 vs 88) so its trees overhang and hide that cut.
+- The shore art paints foam and shallow water `SHALLOW_WIDTH` (28) px
+  into the lake. That's purely visual: the physical shoreline is still
+  the water rectangle at `BORDER`.
+- Tiles are stored at `TILE_RES` (the screen density, max 3) via each
+  spec's `res`, not `TEXTURE_RES`; `textureRes(key)` returns whichever
+  applies and the tileSprites scale by its inverse.
+- Code fallbacks (`createShoreTexture()`, `createShoreCornerTexture()`)
+  redraw the original grass/pine/sand look with `seededRandom()`, so
+  every player gets the same strip.
 
 ## Rock gardens
 - Layout is data, not randomness: `GARDEN_OUTER_H/V` and

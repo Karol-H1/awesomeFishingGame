@@ -1272,7 +1272,24 @@
       preview showed them disappearing in the shadow. In game, all four
       loaded from files; swimming shadows and caught colors (including
       the shark reveal) displayed correctly.
-- [ ] Next: water and beaches (requested after the fish).
+- [x] Next: water and beaches — done in v51.
+
+## Done (v51)
+- [x] Water and shore art. New 256x256 water tile (flat blue, cartoon
+      wave crests, sparkles). The shore is now art instead of live code
+      drawing: a 512x88 strip (grass with treetops and flowers, beach
+      with shells, pebbles, a starfish and a crab, a foam line, and a
+      shallow-water band fading into the lake) repeated along all four
+      edges, plus a corner piece with a lighthouse. Tiles stored at
+      TILE_RES (screen density) to keep GPU memory down.
+      `tools/make_shore_svgs.py` generates the three SVGs.
+- [x] Verified in game: all three loaded from files; top and right
+      edges, the top-right and bottom-left corner joins (sand and foam
+      turn the corner cleanly, the lighthouse sits on the point, trees
+      hide where strips end) and the top-left rock garden all look
+      right; the shoreline physics are unchanged.
+- [ ] Next: the hook and fishing line (requested after water and
+      beaches).
 
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/

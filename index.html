@@ -158,6 +158,10 @@ const DPR = Math.min(3, Number(new URLSearchParams(location.search).get('dpr')) 
 // WORLD_OBJECT_SCALE (1 / TEXTURE_RES), so in-game sizes never change.
 const MAX_SPRITE_ENLARGEMENT = 1.6; // hullScale(UPGRADE_HULL_MAX_PURCHASES); spelled out since that's defined further down
 const TEXTURE_RES = Math.min(5, Math.ceil(DPR * MAX_SPRITE_ENLARGEMENT));
+// Big repeating tiles (water, shore) are never enlarged like a hull is,
+// so they only need the screen's density — and at TEXTURE_RES the water
+// tile alone would be ~6.5MB of GPU memory on a 3x phone.
+const TILE_RES = Math.min(3, Math.ceil(DPR));
 
 // Text renders at the screen's real density too (Phaser text is drawn
 // to its own small canvas first, at 1x by default). Patched in once
@@ -230,6 +234,12 @@ const WORLD_HEIGHT = Math.round(WORLD_REFERENCE_H * WORLD_SIZE_MULTIPLIER);
 const WORLD_OBJECT_SCALE = 1 / TEXTURE_RES;
 const BORDER = 60;  // land ring thickness — equal on all four sides now (no more HUD-reserved taller top, see step 3 below)
 const BEACH = 20;   // thickness of the sand band, the inner part of the border, next to the water
+// The shore art (see createShore()) also paints a band of shallow water
+// and foam this far into the lake, past the physical shoreline (BORDER).
+const SHALLOW_WIDTH = 28;
+const SHORE_DEPTH = BORDER + SHALLOW_WIDTH; // 88: how far the shore strip reaches in from the world edge
+const SHORE_TILE_W = 512;   // the shore strip repeats every this many px along each edge
+const SHORE_CORNER_SIZE = 120; // corner piece: the SHORE_DEPTH square plus trees overhanging where the strips end
 const BOAT_SPEED = 100; // starting speed (up from 75, reported as a little slow) — "increase boat speed" is an upgrade, see UPGRADE_SPEED_INCREMENT
 
 // Water rect derived from the (now-symmetric) border, reused for physics
@@ -659,7 +669,7 @@ const OUCH_TEXT_OFFSET_Y = -34; // a bit higher than the shark-attack text so th
 // (hitboxes, scaling, physics) changes. Any key without a file, or whose
 // file fails to load, falls back to its built-in code drawing.
 const HOOK_TEX_SIZE = 14;
-const WATER_TILE_SIZE = 128; // seamless tile, repeated across the whole lake
+const WATER_TILE_SIZE = 256; // seamless tile, repeated across the whole lake (256 rather than 128 so the repeat is less obvious)
 const BOAT_TIER_TEXTURES = ['boatTier0Texture', 'boatTier1Texture', 'boatTier2Texture']; // hull levels 0-1, 2-3, 4-5
 function boatTextureKey(hullLevel) {
   return BOAT_TIER_TEXTURES[Math.min(BOAT_TIER_TEXTURES.length - 1, Math.floor(hullLevel / 2))];
@@ -681,18 +691,40 @@ const TEXTURE_SPECS = [
   { key: 'gardenRockTexture', w: GARDEN_ROCK_RADIUS * 2, h: GARDEN_ROCK_RADIUS * 2, file: null },
   { key: 'driftwoodTexture', w: DRIFTWOOD_LEN, h: DRIFTWOOD_WIDTH, file: null },
   { key: 'hookTexture', w: HOOK_TEX_SIZE, h: HOOK_TEX_SIZE, file: null },
-  { key: 'waterTileTexture', w: WATER_TILE_SIZE, h: WATER_TILE_SIZE, file: null },
+  { key: 'waterTileTexture', w: WATER_TILE_SIZE, h: WATER_TILE_SIZE, res: TILE_RES, file: 'assets/textures/water.svg' },
+  { key: 'shoreTexture', w: SHORE_TILE_W, h: SHORE_DEPTH, res: TILE_RES, file: 'assets/textures/shore.svg' },
+  { key: 'shoreCornerTexture', w: SHORE_CORNER_SIZE, h: SHORE_CORNER_SIZE, res: TILE_RES, file: 'assets/textures/shore-corner.svg' },
   { key: 'iconRepairTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
   { key: 'iconSpeedTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
   { key: 'iconRangeTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
   { key: 'iconHookSpeedTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null },
   { key: 'iconHullTexture', w: UPGRADE_ICON_SIZE, h: UPGRADE_ICON_SIZE, file: null }
 ];
+// Resolution a texture is stored at: its spec's `res` if it has one
+// (the big tiles), otherwise TEXTURE_RES. Whatever draws it scales by
+// 1 / this (WORLD_OBJECT_SCALE for everything at TEXTURE_RES).
+function textureRes(key) {
+  const spec = TEXTURE_SPECS.find((t) => t.key === key);
+  return (spec && spec.res) || TEXTURE_RES;
+}
 const TEXTURE_SOURCE_SUFFIX = '__file'; // loader key for the raw file, before it's resized into its real key
 // Keys whose current texture came from a file rather than code. Real art
 // is drawn in its true colors, so it skips the tints the code drawings
 // rely on to get their color (e.g. a caught fish's kind tint).
 const FILE_TEXTURES = new Set();
+
+// Small deterministic PRNG (mulberry32) for code drawings that should
+// look random but come out identical every time.
+function seededRandom(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 class TitleScene extends Phaser.Scene {
   constructor() {
@@ -1057,8 +1089,9 @@ class MainScene extends Phaser.Scene {
   // than enlarged afterwards. Skips keys a file already filled.
   bakeTexture(g, key, w, h) {
     if (this.textures.exists(key)) return;
-    g.setScale(TEXTURE_RES);
-    g.generateTexture(key, Math.round(w * TEXTURE_RES), Math.round(h * TEXTURE_RES));
+    const res = textureRes(key);
+    g.setScale(res);
+    g.generateTexture(key, Math.round(w * res), Math.round(h * res));
   }
 
   prepareTextures() {
@@ -1066,7 +1099,8 @@ class MainScene extends Phaser.Scene {
       const srcKey = spec.key + TEXTURE_SOURCE_SUFFIX;
       if (this.textures.exists(spec.key) || !this.textures.exists(srcKey)) continue;
       const src = this.textures.get(srcKey).getSourceImage();
-      const w = Math.round(spec.w * TEXTURE_RES), h = Math.round(spec.h * TEXTURE_RES);
+      const res = spec.res || TEXTURE_RES;
+      const w = Math.round(spec.w * res), h = Math.round(spec.h * res);
       const canvasTex = this.textures.createCanvas(spec.key, w, h);
       const ctx = canvasTex.getContext();
       ctx.imageSmoothingEnabled = true;
@@ -1079,6 +1113,8 @@ class MainScene extends Phaser.Scene {
 
     // Built-in drawings — each skips its key if a file already filled it.
     this.createWaterTileTexture();
+    this.createShoreTexture();
+    this.createShoreCornerTexture();
     this.createCanoeTexture('boatTier0Texture', 0x8b5a2b, 0x5c3a1a, 0x6b4423); // plain wooden canoe
     this.createCanoeTexture('boatTier1Texture', 0x3f7d4a, 0x24502c, 0x8b6a45); // green-painted rowboat
     this.createCanoeTexture('boatTier2Texture', 0xe9edf0, 0x2f5f8f, 0x9aa9b5); // white fishing boat, blue trim
@@ -1109,14 +1145,13 @@ class MainScene extends Phaser.Scene {
     // screen) for touch players, who have the joystick and hook button.
     document.getElementById('hint').style.display = IS_TOUCH_DEVICE ? 'none' : 'block';
 
-    // Water: a small repeating tile (see createWaterTileTexture()) rather
-    // than one image baked at the full world size — a WORLD_WIDTH x
-    // WORLD_HEIGHT raster texture would be tens of MB of GPU memory, a
-    // real risk on lower-end mobile. Border/beach/grass ring drawn
-    // straight into the scene in createBorderGraphics(), for the same
-    // reason — see its comment for why that one's fine left un-baked.
-    this.add.tileSprite(0, 0, WORLD_WIDTH, WORLD_HEIGHT, 'waterTileTexture').setOrigin(0, 0).setTileScale(WORLD_OBJECT_SCALE);
-    this.createBorderGraphics();
+    // Water: a small repeating tile rather than one image baked at the
+    // full world size — a WORLD_WIDTH x WORLD_HEIGHT raster texture would
+    // be tens of MB of GPU memory, a real risk on lower-end mobile. The
+    // shore ring is built from repeating tiles for the same reason, see
+    // createShore().
+    this.add.tileSprite(0, 0, WORLD_WIDTH, WORLD_HEIGHT, 'waterTileTexture').setOrigin(0, 0).setTileScale(1 / textureRes('waterTileTexture'));
+    this.createShore();
 
     // Random spawn point (see pickSpawnPoint()), re-rolled on every
     // restart too since create() runs again, so players joining at the
@@ -2718,68 +2753,71 @@ class MainScene extends Phaser.Scene {
     g.destroy();
   }
 
-  // The land ring (grass/trees/sand) framing the world's edges. Drawn
-  // directly into the scene rather than baked with generateTexture()
-  // like every other texture in this file — baking would need a texture
-  // the full WORLD_WIDTH x WORLD_HEIGHT size (same memory problem as the
-  // water above), and unlike the water's ripples this content isn't a
-  // fine repeating pattern, just a modest number of shapes (a few
-  // hundred grass patches/trees/sand speckles) around the perimeter, so
-  // it's cheap enough to redraw as a live Graphics object. Built as four
-  // explicit strips (top/bottom/left/right) rather than "fill everything
-  // then let the water cover the middle" the way the old screen-sized
-  // version did, since the water is a separate TileSprite now — filling
-  // the interior here would just be wasted, invisible work.
-  createBorderGraphics() {
+  // The shore ring around the lake: grass, beach, then foam and a band
+  // of shallow water painted SHALLOW_WIDTH px into the lake. Built from
+  // two textures instead of drawing thousands of shapes live (a Graphics
+  // object redraws every shape every frame):
+  // - shoreTexture: the TOP edge's strip (grass at the top, lake below),
+  //   repeated along each edge with a TileSprite rotated to face the lake;
+  // - shoreCornerTexture: the TOP-LEFT corner piece, rotated into each
+  //   corner. The strips stop at each SHORE_DEPTH corner square and the
+  //   corner piece fills it; its trees overhang the strip ends to hide
+  //   where a strip's repeating pattern gets cut off.
+  // Purely visual: the physical shoreline is still the water rectangle
+  // (WATER_LEFT/TOP/RIGHT/BOTTOM).
+  createShore() {
+    const D = SHORE_DEPTH;
+    const tileScale = 1 / textureRes('shoreTexture');
+    const strip = (x, y, length, rotation) => this.add.tileSprite(x, y, length, D, 'shoreTexture')
+      .setTileScale(tileScale).setRotation(rotation);
+    strip(WORLD_WIDTH / 2, D / 2, WORLD_WIDTH - 2 * D, 0);                          // top
+    strip(WORLD_WIDTH / 2, WORLD_HEIGHT - D / 2, WORLD_WIDTH - 2 * D, Math.PI);    // bottom
+    strip(D / 2, WORLD_HEIGHT / 2, WORLD_HEIGHT - 2 * D, -Math.PI / 2);            // left
+    strip(WORLD_WIDTH - D / 2, WORLD_HEIGHT / 2, WORLD_HEIGHT - 2 * D, Math.PI / 2); // right
+
+    // Origin at the texture's top-left (its outer corner), placed on each
+    // world corner and rotated so that corner points outward.
+    const cornerScale = 1 / textureRes('shoreCornerTexture');
+    for (const [x, y, rotation] of [[0, 0, 0], [WORLD_WIDTH, 0, Math.PI / 2], [WORLD_WIDTH, WORLD_HEIGHT, Math.PI], [0, WORLD_HEIGHT, -Math.PI / 2]]) {
+      this.add.image(x, y, 'shoreCornerTexture').setOrigin(0, 0).setScale(cornerScale).setRotation(rotation);
+    }
+  }
+
+  // Built-in fallback for shoreTexture (the original look: grass, pine
+  // trees, sand), used only if assets/textures/shore.svg is missing.
+  // Seeded, so every player and every restart draws the same strip.
+  createShoreTexture() {
+    if (this.textures.exists('shoreTexture')) return;
+    const w = SHORE_TILE_W, grass = BORDER - BEACH;
+    const rand = seededRandom(7);
     const g = this.add.graphics();
-    const grassSide = BORDER - BEACH;
-
-    const grassStrips = [
-      [0, 0, WORLD_WIDTH, grassSide],                                   // top
-      [0, WORLD_HEIGHT - grassSide, WORLD_WIDTH, grassSide],            // bottom
-      [0, 0, grassSide, WORLD_HEIGHT],                                  // left
-      [WORLD_WIDTH - grassSide, 0, grassSide, WORLD_HEIGHT]             // right
-    ];
     g.fillStyle(0x4a7c3c, 1);
-    for (const [x, y, w, h] of grassStrips) g.fillRect(x, y, w, h);
-
-    // Subtle grass texture patches, scattered within each strip
+    g.fillRect(0, 0, w, grass);
     g.fillStyle(0x3f6b32, 1);
-    for (const [x, y, w, h] of grassStrips) {
-      for (let i = 0; i < 40; i++) {
-        g.fillCircle(Phaser.Math.Between(x, x + w), Phaser.Math.Between(y, y + h), Phaser.Math.Between(3, 9));
-      }
-    }
-
-    // Little pine trees lining the grass, set back from the beach.
-    const treeSpacing = 28, treeStart = 15, treeNear = 10, treeFar = 24, treeHalfWidth = 7;
+    for (let i = 0; i < 12; i++) g.fillCircle(10 + rand() * (w - 20), 4 + rand() * (grass - 8), 3 + rand() * 6);
     g.fillStyle(0x2d5024, 1);
-    for (let x = treeStart; x < WORLD_WIDTH; x += treeSpacing) {
-      g.fillTriangle(x, grassSide - treeNear, x - treeHalfWidth, grassSide - treeFar, x + treeHalfWidth, grassSide - treeFar);
-      g.fillTriangle(x, WORLD_HEIGHT - grassSide + treeNear, x - treeHalfWidth, WORLD_HEIGHT - grassSide + treeFar, x + treeHalfWidth, WORLD_HEIGHT - grassSide + treeFar);
-    }
-    for (let y = treeStart; y < WORLD_HEIGHT; y += treeSpacing) {
-      g.fillTriangle(grassSide - treeNear, y, grassSide - treeFar, y - treeHalfWidth, grassSide - treeFar, y + treeHalfWidth);
-      g.fillTriangle(WORLD_WIDTH - grassSide + treeNear, y, WORLD_WIDTH - grassSide + treeFar, y - treeHalfWidth, WORLD_WIDTH - grassSide + treeFar, y + treeHalfWidth);
-    }
-
-    // Sand beach ring, between the grass and the water
-    const sandStrips = [
-      [grassSide, grassSide, WORLD_WIDTH - grassSide * 2, BEACH],                                  // top
-      [grassSide, WORLD_HEIGHT - grassSide - BEACH, WORLD_WIDTH - grassSide * 2, BEACH],           // bottom
-      [grassSide, grassSide, BEACH, WORLD_HEIGHT - grassSide * 2],                                  // left
-      [WORLD_WIDTH - grassSide - BEACH, grassSide, BEACH, WORLD_HEIGHT - grassSide * 2]             // right
-    ];
+    for (let x = 14; x < w - 7; x += 28) g.fillTriangle(x, grass - 10, x - 7, grass - 24, x + 7, grass - 24);
     g.fillStyle(0xe0c284, 1);
-    for (const [x, y, w, h] of sandStrips) g.fillRect(x, y, w, h);
-
-    // A few darker sand speckles / pebbles for texture, confined to the beach ring
+    g.fillRect(0, grass, w, BEACH);
     g.fillStyle(0xc9a86a, 0.8);
-    for (const [x, y, w, h] of sandStrips) {
-      for (let i = 0; i < 60; i++) {
-        g.fillCircle(Phaser.Math.Between(x, x + w), Phaser.Math.Between(y, y + h), Phaser.Math.Between(1, 3));
-      }
-    }
+    for (let i = 0; i < 20; i++) g.fillCircle(4 + rand() * (w - 8), grass + 3 + rand() * (BEACH - 6), 1 + rand() * 2);
+    this.bakeTexture(g, 'shoreTexture', w, SHORE_DEPTH);
+    g.destroy();
+  }
+
+  // Built-in fallback for shoreCornerTexture: grass with an L of sand.
+  createShoreCornerTexture() {
+    if (this.textures.exists('shoreCornerTexture')) return;
+    const D = SHORE_DEPTH, grass = BORDER - BEACH;
+    const g = this.add.graphics();
+    g.fillStyle(0x4a7c3c, 1);
+    g.fillRect(0, 0, D, grass);
+    g.fillRect(0, 0, grass, D);
+    g.fillStyle(0xe0c284, 1);
+    g.fillRect(grass, grass, D - grass, BEACH);
+    g.fillRect(grass, grass, BEACH, D - grass);
+    this.bakeTexture(g, 'shoreCornerTexture', SHORE_CORNER_SIZE, SHORE_CORNER_SIZE);
+    g.destroy();
   }
 
   // Draws one boat tier (see BOAT_TIER_TEXTURES) — the same canoe shape

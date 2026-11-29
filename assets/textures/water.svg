@@ -1,0 +1,35 @@
+<!-- Water tile, 256x256, repeated across the whole lake. Flat base with sparse wave crests and sparkles kept away from the edges so it tiles seamlessly. Generated. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="shallowV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe6f2" stop-opacity="0.6"/><stop offset="1" stop-color="#8fe6f2" stop-opacity="0"/></linearGradient>
+<linearGradient id="shallowH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fe6f2" stop-opacity="0.6"/><stop offset="1" stop-color="#8fe6f2" stop-opacity="0"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="256" height="256" fill="#3384dd"/>
+<path d="M40 34 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#7cc6ff" stroke-width="2.5" opacity="0.75"/>
+<path d="M44 39 q5 -3 10 0" fill="none" stroke="#2a72c4" stroke-width="2" opacity="0.5"/>
+<path d="M170 22 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#7cc6ff" stroke-width="2.5" opacity="0.75"/>
+<path d="M174 27 q5 -3 10 0" fill="none" stroke="#2a72c4" stroke-width="2" opacity="0.5"/>
+<path d="M110 92 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#7cc6ff" stroke-width="2.5" opacity="0.75"/>
+<path d="M114 97 q5 -3 10 0" fill="none" stroke="#2a72c4" stroke-width="2" opacity="0.5"/>
+<path d="M214 118 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#7cc6ff" stroke-width="2.5" opacity="0.75"/>
+<path d="M218 123 q5 -3 10 0" fill="none" stroke="#2a72c4" stroke-width="2" opacity="0.5"/>
+<path d="M36 150 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#7cc6ff" stroke-width="2.5" opacity="0.75"/>
+<path d="M40 155 q5 -3 10 0" fill="none" stroke="#2a72c4" stroke-width="2" opacity="0.5"/>
+<path d="M150 178 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#7cc6ff" stroke-width="2.5" opacity="0.75"/>
+<path d="M154 183 q5 -3 10 0" fill="none" stroke="#2a72c4" stroke-width="2" opacity="0.5"/>
+<path d="M84 226 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#7cc6ff" stroke-width="2.5" opacity="0.75"/>
+<path d="M88 231 q5 -3 10 0" fill="none" stroke="#2a72c4" stroke-width="2" opacity="0.5"/>
+<path d="M206 222 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#7cc6ff" stroke-width="2.5" opacity="0.75"/>
+<path d="M210 227 q5 -3 10 0" fill="none" stroke="#2a72c4" stroke-width="2" opacity="0.5"/>
+<path d="M66 70 q8 4 16 0" fill="none" stroke="#2c76c9" stroke-width="2" opacity="0.45"/>
+<path d="M232 60 q8 4 16 0" fill="none" stroke="#2c76c9" stroke-width="2" opacity="0.45"/>
+<path d="M124 140 q8 4 16 0" fill="none" stroke="#2c76c9" stroke-width="2" opacity="0.45"/>
+<path d="M24 212 q8 4 16 0" fill="none" stroke="#2c76c9" stroke-width="2" opacity="0.45"/>
+<path d="M190 150 q8 4 16 0" fill="none" stroke="#2c76c9" stroke-width="2" opacity="0.45"/>
+<path d="M100 36.5 L100.875 39.125 L103.5 40 L100.875 40.875 L100 43.5 L99.125 40.875 L96.5 40 L99.125 39.125 Z" fill="#e6f7ff" opacity="0.8"/>
+<path d="M236 179 L236.75 181.25 L239 182 L236.75 182.75 L236 185 L235.25 182.75 L233 182 L235.25 181.25 Z" fill="#e6f7ff" opacity="0.8"/>
+<path d="M58 107.5 L58.625 109.375 L60.5 110 L58.625 110.625 L58 112.5 L57.375 110.625 L55.5 110 L57.375 109.375 Z" fill="#e6f7ff" opacity="0.8"/>
+<path d="M160 233 L160.75 235.25 L163 236 L160.75 236.75 L160 239 L159.25 236.75 L157 236 L159.25 235.25 Z" fill="#e6f7ff" opacity="0.8"/>
+</g>
+</svg>

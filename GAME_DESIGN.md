@@ -104,8 +104,12 @@ the boat contained.
   floats among the wreckage when sunk.
 - Palette: blue water, sand beach, green land, brown wooden canoe,
   small red-shirted fisherman, gray rock.
-- Land border, from water outward: **beach** (sand) → **grass** (with
-  pine trees near the outer edge).
+- Land border, from water outward: a white **foam** line and a band of
+  light **shallow water** fading into the lake, then a **beach** (sand
+  with shells, pebbles, starfish and little crabs), then **grass** with
+  round treetops and flowers. Each corner of the lake has a red and
+  white **lighthouse** with a glowing lamp. The lake itself is flat blue
+  with sparse cartoon wave crests and sparkles.
 - The canoe's front (bow) is always identifiable: the hull is
   asymmetric (sharper point at the bow), and the fisherman sits facing
   the bow (with a small nose nub confirming which way he's looking).
