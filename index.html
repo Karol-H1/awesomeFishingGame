@@ -322,6 +322,23 @@ const UPGRADE_HOOK_SPEED_INCREMENT = 50;
 // would mostly punish players who are already losing. Prices reset on
 // restart along with the upgrades themselves (defs are rebuilt in create()).
 const UPGRADE_COST_INCREASE = 2;
+
+// Hull upgrade — a bigger, tougher, slower boat. Each level adds max
+// health, grows the boat (sprite and hitbox together), and multiplies
+// speed down, so a maxed hull with lots of Boat Speed upgrades still
+// moves at a pace that looks right for its size. Damage stays in fixed
+// points (a rock is always 5), which is what makes the extra max health
+// worth having. The level is synced (hullLevel) so other players see
+// the bigger boat and a correctly scaled health bar. Health bounds in
+// database.rules.json assume these numbers (max 225 at level 5).
+const UPGRADE_HULL_COST = 5;
+const UPGRADE_HULL_MAX_PURCHASES = 5;
+const HULL_HEALTH_PER_LEVEL = 25;       // 100 -> 225 max health at level 5
+const HULL_SCALE_PER_LEVEL = 0.12;      // 1x -> 1.6x boat size at level 5
+const HULL_SPEED_FACTOR_PER_LEVEL = 0.88; // speed x0.88 per level -> ~0.53x at level 5
+function hullMaxHealth(level) { return MAX_HEALTH + level * HULL_HEALTH_PER_LEVEL; }
+function hullScale(level) { return 1 + level * HULL_SCALE_PER_LEVEL; }
+function hullSpeedFactor(level) { return Math.pow(HULL_SPEED_FACTOR_PER_LEVEL, level); }
 const UPGRADE_BUTTON_W = Math.round(84 * TOUCH_UI_SCALE);
 const UPGRADE_BUTTON_H = Math.round(68 * TOUCH_UI_SCALE);
 const UPGRADE_BUTTON_GAP = Math.round(8 * TOUCH_UI_SCALE);
@@ -881,7 +898,9 @@ class MainScene extends Phaser.Scene {
 
     // Mutable copies of the starting speed/range — upgrades increment
     // these at runtime, so they can't stay plain constants.
-    this.boatSpeed = BOAT_SPEED;
+    this.boatSpeed = BOAT_SPEED; // before the hull's speed penalty — see hullSpeedFactor()
+    this.hullLevel = 0; // see the Hull shop entry; drives max health, size, and the speed penalty
+    this.maxHealth = MAX_HEALTH;
     this.hookRange = HOOK_RANGE;
     this.hookRangeUpgrades = 0; // capped at UPGRADE_RANGE_MAX_PURCHASES, see the Hook Range shop entry
     this.hookSpeed = HOOK_SPEED;
@@ -1425,6 +1444,11 @@ class MainScene extends Phaser.Scene {
     if (!pos) return; // leave the boat where it was rather than jumping it somewhere invalid
     remote.data = data; // last-known state, read by the hit-detection check in updateHook() and drawMinimap()
     remote.sprite.setTexture(data.sunk ? 'sunkTexture' : 'canoeTexture');
+    // Missing on records from before the Hull upgrade existed: level 0.
+    // Clamped so a bad value can't blow the sprite up to absurd sizes.
+    remote.hullLevel = Phaser.Math.Clamp(Math.floor(data.hullLevel) || 0, 0, UPGRADE_HULL_MAX_PURCHASES);
+    remote.hullScale = hullScale(remote.hullLevel);
+    remote.sprite.setScale(WORLD_OBJECT_SCALE * remote.hullScale);
     remote.targetX = pos.x;
     remote.targetY = pos.y;
     remote.targetRotation = data.rotation || 0;
@@ -1456,21 +1480,15 @@ class MainScene extends Phaser.Scene {
       sprite.rotation = Phaser.Math.Angle.RotateTo(sprite.rotation, remote.targetRotation, REMOTE_BOAT_LERP);
 
       const data = remote.data;
-      remote.label.setPosition(sprite.x, sprite.y - REMOTE_LABEL_OFFSET_Y);
+      const scale = remote.hullScale;
+      remote.label.setPosition(sprite.x, sprite.y - REMOTE_LABEL_OFFSET_Y * scale);
 
       const g = remote.healthBarGraphics;
       g.clear();
       if (!data.sunk) {
-        const pct = (data.health != null ? data.health : MAX_HEALTH) / MAX_HEALTH;
-        const barX = sprite.x - HEALTH_BAR_WIDTH / 2;
-        const barY = sprite.y + HEALTH_BAR_OFFSET_Y;
-        g.fillStyle(0x2b2b2b, 0.7);
-        g.fillRect(barX, barY, HEALTH_BAR_WIDTH, HEALTH_BAR_HEIGHT);
-        const fillColor = pct > 0.5 ? 0x4caf50 : (pct > 0.25 ? 0xf0ad4e : 0xd9534f);
-        g.fillStyle(fillColor, 1);
-        g.fillRect(barX, barY, HEALTH_BAR_WIDTH * pct, HEALTH_BAR_HEIGHT);
-        g.lineStyle(1, 0x111111, 0.9);
-        g.strokeRect(barX, barY, HEALTH_BAR_WIDTH, HEALTH_BAR_HEIGHT);
+        const maxHealth = hullMaxHealth(remote.hullLevel);
+        const pct = (data.health != null ? data.health : maxHealth) / maxHealth;
+        this.drawBoatHealthBar(g, sprite.x, sprite.y, pct, scale);
       }
 
       const hookPos = data.hookOut ? this.fromLakeFraction(data.hookNx, data.hookNy) : null;
@@ -1572,7 +1590,7 @@ class MainScene extends Phaser.Scene {
     const stunned = time < this.stunnedUntil; // set when a caught shark reaches the boat
     if (stunned) {
       this.boat.setTint(SHARK_STUN_TINT);
-      this.sharkAttackText.setPosition(this.boat.x, this.boat.y + SHARK_ATTACK_TEXT_OFFSET_Y);
+      this.sharkAttackText.setPosition(this.boat.x, this.boat.y + SHARK_ATTACK_TEXT_OFFSET_Y * hullScale(this.hullLevel));
       this.sharkAttackText.setVisible(true);
     } else {
       this.boat.clearTint();
@@ -1581,7 +1599,7 @@ class MainScene extends Phaser.Scene {
 
     const showingOuch = time < this.ouchUntil; // set when another player's hook hits us
     if (showingOuch) {
-      this.ouchText.setPosition(this.boat.x, this.boat.y + OUCH_TEXT_OFFSET_Y);
+      this.ouchText.setPosition(this.boat.x, this.boat.y + OUCH_TEXT_OFFSET_Y * hullScale(this.hullLevel));
       this.ouchText.setVisible(true);
     } else {
       this.ouchText.setVisible(false);
@@ -1606,8 +1624,9 @@ class MainScene extends Phaser.Scene {
 
       if (vx !== 0 || vy !== 0) {
         const len = Math.sqrt(vx * vx + vy * vy);
-        vx = (vx / len) * this.boatSpeed;
-        vy = (vy / len) * this.boatSpeed;
+        const speed = this.boatSpeed * hullSpeedFactor(this.hullLevel);
+        vx = (vx / len) * speed;
+        vy = (vy / len) * speed;
         this.boat.rotation = Math.atan2(vy, vx);
       }
     }
@@ -1666,7 +1685,8 @@ class MainScene extends Phaser.Scene {
         hookOut,
         hookNx: hookPos.nx,
         hookNy: hookPos.ny,
-        nickname: this.nickname
+        nickname: this.nickname,
+        hullLevel: this.hullLevel
       });
     }
   }
@@ -1901,7 +1921,8 @@ class MainScene extends Phaser.Scene {
         if (!remote.data || remote.data.sunk) continue;
         const rdx = remote.sprite.x - this.hook.x;
         const rdy = remote.sprite.y - this.hook.y;
-        if (rdx * rdx + rdy * rdy <= BOAT_HIT_RADIUS * BOAT_HIT_RADIUS) {
+        const hitRadius = BOAT_HIT_RADIUS * (remote.hullScale || 1); // bigger hull, bigger target
+        if (rdx * rdx + rdy * rdy <= hitRadius * hitRadius) {
           this.hitOpponent(id, remote);
           break;
         }
@@ -2014,7 +2035,7 @@ class MainScene extends Phaser.Scene {
   // A "+N" that floats up from the boat and fades, so it's clear how
   // much each catch was worth now that kinds differ in value.
   showFishValuePopup(value) {
-    const text = this.add.text(this.boat.x, this.boat.y + OUCH_TEXT_OFFSET_Y, '+' + value, {
+    const text = this.add.text(this.boat.x, this.boat.y + OUCH_TEXT_OFFSET_Y * hullScale(this.hullLevel), '+' + value, {
       fontFamily: 'sans-serif',
       fontSize: '16px',
       fontStyle: 'bold',
@@ -2101,8 +2122,8 @@ class MainScene extends Phaser.Scene {
         icon: 'iconRepairTexture',
         cost: UPGRADE_REPAIR_COST,
         costIncrease: 0, // flat — see UPGRADE_COST_INCREASE
-        isAvailable: () => this.boat.health < MAX_HEALTH,
-        apply: () => { this.boat.health = MAX_HEALTH; }
+        isAvailable: () => this.boat.health < this.maxHealth,
+        apply: () => { this.boat.health = this.maxHealth; }
       },
       {
         label: 'Boat Speed',
@@ -2138,6 +2159,23 @@ class MainScene extends Phaser.Scene {
         costIncrease: UPGRADE_COST_INCREASE,
         isAvailable: () => true,
         apply: () => { this.hookSpeed += UPGRADE_HOOK_SPEED_INCREMENT; }
+      },
+      {
+        label: 'Hull',
+        icon: 'iconHullTexture',
+        cost: UPGRADE_HULL_COST,
+        costIncrease: UPGRADE_COST_INCREASE,
+        isMaxed: () => this.hullLevel >= UPGRADE_HULL_MAX_PURCHASES,
+        isAvailable: () => this.hullLevel < UPGRADE_HULL_MAX_PURCHASES,
+        apply: () => {
+          // Keep the current/max health ratio: 50/100 becomes 62.5/125,
+          // so the upgrade never looks like it healed or hurt you.
+          const ratio = this.boat.health / this.maxHealth;
+          this.hullLevel++;
+          this.maxHealth = hullMaxHealth(this.hullLevel);
+          this.boat.health = ratio * this.maxHealth;
+          this.applyHullSize();
+        }
       }
     ];
 
@@ -2284,25 +2322,41 @@ class MainScene extends Phaser.Scene {
     }
   }
 
-  drawHealthBar() {
-    const pct = this.boat.health / MAX_HEALTH;
-    const barX = this.boat.x - HEALTH_BAR_WIDTH / 2;
-    const barY = this.boat.y + HEALTH_BAR_OFFSET_Y;
+  // Grows the boat to its current hull level. setScale() on a Matter
+  // sprite scales its physics body too, so the hitbox grows with the
+  // picture. Scaling recalculates the body's inertia, which would undo
+  // setFixedRotation() (letting collisions spin the boat again), so it's
+  // reapplied right after.
+  applyHullSize() {
+    this.boat.setScale(WORLD_OBJECT_SCALE * hullScale(this.hullLevel));
+    this.boat.setFixedRotation();
+  }
 
+  drawHealthBar() {
     this.healthBarGraphics.clear();
+    this.drawBoatHealthBar(this.healthBarGraphics, this.boat.x, this.boat.y, this.boat.health / this.maxHealth, hullScale(this.hullLevel));
+  }
+
+  // Shared by our own boat and remote boats. Width and offset grow with
+  // the hull's scale, so the bar stays just under a bigger boat instead
+  // of disappearing beneath it.
+  drawBoatHealthBar(g, x, y, pct, scale) {
+    const w = HEALTH_BAR_WIDTH * scale;
+    const barX = x - w / 2;
+    const barY = y + HEALTH_BAR_OFFSET_Y * scale;
 
     // Background track
-    this.healthBarGraphics.fillStyle(0x2b2b2b, 0.7);
-    this.healthBarGraphics.fillRect(barX, barY, HEALTH_BAR_WIDTH, HEALTH_BAR_HEIGHT);
+    g.fillStyle(0x2b2b2b, 0.7);
+    g.fillRect(barX, barY, w, HEALTH_BAR_HEIGHT);
 
     // Fill — green when healthy, shifting to red as health drops
     const fillColor = pct > 0.5 ? 0x4caf50 : (pct > 0.25 ? 0xf0ad4e : 0xd9534f);
-    this.healthBarGraphics.fillStyle(fillColor, 1);
-    this.healthBarGraphics.fillRect(barX, barY, HEALTH_BAR_WIDTH * pct, HEALTH_BAR_HEIGHT);
+    g.fillStyle(fillColor, 1);
+    g.fillRect(barX, barY, w * pct, HEALTH_BAR_HEIGHT);
 
     // Border
-    this.healthBarGraphics.lineStyle(1, 0x111111, 0.9);
-    this.healthBarGraphics.strokeRect(barX, barY, HEALTH_BAR_WIDTH, HEALTH_BAR_HEIGHT);
+    g.lineStyle(1, 0x111111, 0.9);
+    g.strokeRect(barX, barY, w, HEALTH_BAR_HEIGHT);
   }
 
   // A small repeating tile (see the TileSprite in create()) rather than
@@ -2625,6 +2679,32 @@ class MainScene extends Phaser.Scene {
       g.closePath();
       g.fillPath();
       g.generateTexture('iconHookSpeedTexture', s, s);
+      g.destroy();
+    }
+
+    // Hull — a shield, for "tougher boat".
+    {
+      const g = this.add.graphics();
+      g.fillStyle(0x64b5f6, 1);
+      g.beginPath();
+      g.moveTo(s * 0.5, s * 0.02);
+      g.lineTo(s * 0.92, s * 0.18);
+      g.lineTo(s * 0.86, s * 0.6);
+      g.lineTo(s * 0.5, s * 0.98);
+      g.lineTo(s * 0.14, s * 0.6);
+      g.lineTo(s * 0.08, s * 0.18);
+      g.closePath();
+      g.fillPath();
+      // Lighter left half for a bit of depth
+      g.fillStyle(0xbbdefb, 0.6);
+      g.beginPath();
+      g.moveTo(s * 0.5, s * 0.1);
+      g.lineTo(s * 0.5, s * 0.88);
+      g.lineTo(s * 0.2, s * 0.58);
+      g.lineTo(s * 0.15, s * 0.22);
+      g.closePath();
+      g.fillPath();
+      g.generateTexture('iconHullTexture', s, s);
       g.destroy();
     }
   }

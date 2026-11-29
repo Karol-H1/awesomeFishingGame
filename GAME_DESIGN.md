@@ -102,9 +102,13 @@ the boat contained.
   the bow (with a small nose nub confirming which way he's looking).
 
 ## Health
-- Boat starts at 100 health (percentage-based).
+- Boat starts at 100 health. Max health can rise to 225 with the Hull
+  upgrade (see Upgrade shop). Damage is in fixed points, not a
+  percentage of max (a rock is always 5, a shark 20, a player's hook
+  10), which is what makes extra max health worth buying.
 - A health bar floats just below the boat at all times, sized to
-  never exceed the boat's own length. It doesn't rotate with the boat
+  never exceed the boat's own length (it grows with a bigger hull) and
+  showing health as a fraction of the boat's own max. It doesn't rotate with the boat
   — it stays level, which is the norm for readability in most games.
 - Bar color shifts green → orange → red as health drops.
 
@@ -303,6 +307,21 @@ the boat contained.
     again.
   - **Hook Speed** (5 fish, +2 each time): permanently raises hook
     cast/return speed by 50px/sec. Repeatable, no cap.
+  - **Hull** (5 fish, +2 each time, shield icon): a bigger, tougher,
+    slower boat. Capped at 5 purchases. Each one:
+    - adds 25 max health (100 up to 225), and scales current health up
+      by the same ratio so the bar stays at the same fullness (50/100
+      becomes 62.5/125);
+    - grows the boat 12% (up to 1.6x), hitbox included — so it's easier
+      to hit with other players' hooks and harder to squeeze past
+      obstacles;
+    - multiplies speed by 0.88 (down to ~0.53x). This applies on top of
+      Boat Speed upgrades, so a maxed hull with plenty of speed
+      upgrades still moves at a pace that looks believable for its size
+      (e.g. with 6 speed upgrades: 190 px/s small vs. 100 px/s maxed).
+    Other players see your hull level: bigger boat, and a health bar
+    scaled to your real max. (Planned follow-up: a rock garden with gaps
+    only small boats fit through, as a refuge from big ones.)
 - The row is right-aligned and lays itself out from however many
   upgrades are defined, so adding more later doesn't need repositioning.
 - Clicking anywhere in the top HUD strip (not just on a button) never

@@ -1121,6 +1121,40 @@
       continuously (gap to the log held at ~48px) and health went
       100, 95, 90, 85, 80, 75 at roughly 1-second intervals over 5s.
 
+## Done (v43)
+- [x] Hull upgrade (5th shop button, shield icon, 5 fish +2 per buy,
+      capped at 5). Each level: +25 max health (`hullMaxHealth()`,
+      100 -> 225) with current health scaled to keep the same ratio;
+      +12% boat size (`hullScale()`, 1 -> 1.6x) via `applyHullSize()`,
+      which scales the Matter body with the sprite and re-applies
+      `setFixedRotation()` (scaling resets inertia); speed x0.88 per
+      level (`hullSpeedFactor()`), applied on top of Boat Speed.
+      Damage stays in fixed points. Repair now heals to `this.maxHealth`.
+- [x] Synced as `hullLevel` on `/players/{uid}` (clamped 0..5 on read,
+      missing = 0 for older clients). Remote boats scale their sprite,
+      health bar (via shared `drawBoatHealthBar()`), label offset, and
+      hook hit radius (`BOAT_HIT_RADIUS * scale`) to match. Own text
+      popups (Ouch, Shark Attack, +N) offset by scale too.
+- [x] `database.rules.json`: `health` max raised 100 -> 225, optional
+      `hullLevel` (0..5) accepted.
+- [x] Verified locally: buying 5 levels from 50/100 health gave
+      62.5/125, 75/150, 87.5/175, 100/200, 112.5/225; prices 5/7/9/11/13
+      then "Max" and a refused 6th; body 54x18 -> 86x29; rotation stayed
+      locked (inertia Infinity) after every resize; velocity 100, 88,
+      77.4, 68.1, 60, 52.8 px/s by level; with 6 speed upgrades 190 vs
+      100. A fake level-5 remote boat rendered at 1.6x with a 50%
+      (112.5/225) bar, a record with no `hullLevel` at 1x, a bogus
+      level 999 clamped to 5; a hook 35px from the big boat hit it
+      (base radius 26). Five shop buttons fit at 667x375 (x 279-662,
+      fish counter ends at 72).
+- [ ] Publish the updated rules, then push and live-check (player
+      records now include `hullLevel`; old rules reject the whole record).
+
+## Next: rock garden
+- [ ] A rock garden somewhere on the map with gaps only small (low hull
+      level) boats can fit through — a refuge from big boats. Requested
+      as the follow-up to the Hull upgrade.
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the

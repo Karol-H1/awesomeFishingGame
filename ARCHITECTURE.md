@@ -268,7 +268,8 @@ the sprite toward those targets every frame instead:
   - Everything else is denied by default.
 - **Constants duplicated in the rules** (JSON has no comments, so they're
   noted here): world size 4200x2800 (`WORLD_WIDTH/HEIGHT`) bounds fish
-  `cx/cy`; `MAX_HEALTH` = 100 bounds `health`; `PLAYER_HIT_FISH_STEAL_MAX`
+  `cx/cy`; `hullMaxHealth(UPGRADE_HULL_MAX_PURCHASES)` = 225 bounds `health`
+  and `UPGRADE_HULL_MAX_PURCHASES` = 5 bounds `hullLevel`; `PLAYER_HIT_FISH_STEAL_MAX`
   = 2 bounds `fishStolen`; the nickname input's `maxlength` of 16 bounds
   `nickname`; the `FISH_KINDS` names (`minnow`, `bass`, `catfish`) are
   the only accepted fish `kind` values. Changing any of these, or adding a field to a synced
