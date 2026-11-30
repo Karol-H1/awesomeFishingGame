@@ -713,7 +713,14 @@ const PLAYER_HIT_DAMAGE_PERCENT = 10;
 const PLAYER_HIT_FISH_STEAL_MAX = 2;
 const BOAT_HIT_RADIUS = 26; // hook-to-opponent-boat distance that counts as a hit
 const OUCH_TEXT_DURATION_MS = 900;
-const OUCH_TEXT_OFFSET_Y = -34; // a bit higher than the shark-attack text so the two don't fully overlap
+const OUCH_TEXT_OFFSET_Y = -34;
+
+// Leaderboard (see createLeaderboard()): top 3 connected players by fish.
+const LEADERBOARD_REFRESH_MS = 500;
+const LEADERBOARD_WIDTH = 150;     // before TOUCH_UI_SCALE
+const LEADERBOARD_ROW_HEIGHT = 17; // before TOUCH_UI_SCALE
+const LEADERBOARD_NAME_MAX = 10;   // longer nicknames are cut with "…"
+const LEADERBOARD_MEDALS = [0xffd166, 0xc9d3dc, 0xd08a4e]; // gold, silver, bronze // a bit higher than the shark-attack text so the two don't fully overlap
 
 // Textures — every image the game draws, by key, at the exact size (in
 // world/screen px) the game uses it. TEXTURES.md is the art brief for
@@ -1544,6 +1551,8 @@ class MainScene extends Phaser.Scene {
       fontSize: Math.round(15 * TOUCH_UI_SCALE) + 'px',
       color: '#ffffff'
     }).setOrigin(0.5).setScrollFactor(0);
+
+    this.createLeaderboard(hudX, hudY + hudH + Math.round(6 * TOUCH_UI_SCALE));
 
     // Shop — a row of icon buttons, top-right, bought with caught fish.
     this.createUpgradeButtons();
@@ -2807,6 +2816,83 @@ class MainScene extends Phaser.Scene {
   // this just draws what's wanted directly, reusing the same "Graphics
   // cleared and redrawn every frame from live positions" pattern
   // already used for the health bar and hook-range circle.
+  // Live "Top Fishers" panel under the fish counter: the three connected
+  // players with the most fish, from the fishCount every boat already
+  // syncs (no new database data), plus our own rank on an extra line
+  // when we're not in the top 3. Rebuilt every LEADERBOARD_REFRESH_MS
+  // rather than every frame; texts only change when their content does.
+  createLeaderboard(x, y) {
+    const sc = TOUCH_UI_SCALE;
+    const w = Math.round(LEADERBOARD_WIDTH * sc);
+    const pad = Math.round(7 * sc);
+    const titleH = Math.round(18 * sc);
+    const rowH = Math.round(LEADERBOARD_ROW_HEIGHT * sc);
+    const fontSize = Math.round(12 * sc) + 'px';
+    this.leaderboard = { x, y, w, pad, titleH, rowH, rowsShown: -1 };
+    this.leaderboard.bg = this.add.graphics().setScrollFactor(0);
+    this.leaderboard.medals = this.add.graphics().setScrollFactor(0);
+    this.leaderboard.title = this.add.text(x + pad, y + pad, 'Top Fishers', {
+      fontFamily: 'sans-serif', fontSize: Math.round(11 * sc) + 'px', fontStyle: 'bold', color: '#9be6ff'
+    }).setScrollFactor(0);
+    this.leaderboard.rows = [];
+    for (let i = 0; i < 4; i++) {
+      const rowY = y + pad + titleH + rowH * i + rowH / 2;
+      const rank = this.add.text(x + pad + Math.round(8 * sc), rowY, '', {
+        fontFamily: 'sans-serif', fontSize: Math.round(10 * sc) + 'px', fontStyle: 'bold', color: '#1b120c'
+      }).setOrigin(0.5).setScrollFactor(0);
+      const name = this.add.text(x + pad + Math.round(20 * sc), rowY, '', { fontFamily: 'sans-serif', fontSize, color: '#ffffff' })
+        .setOrigin(0, 0.5).setScrollFactor(0);
+      const fish = this.add.text(x + w - pad, rowY, '', { fontFamily: 'sans-serif', fontSize, color: '#ffd873' })
+        .setOrigin(1, 0.5).setScrollFactor(0);
+      this.leaderboard.rows.push({ rank, name, fish, y: rowY });
+    }
+    this.updateLeaderboard();
+    this.time.addEvent({ delay: LEADERBOARD_REFRESH_MS, loop: true, callback: () => this.updateLeaderboard() });
+  }
+
+  updateLeaderboard() {
+    const lb = this.leaderboard;
+    const shorten = (n) => (n.length > LEADERBOARD_NAME_MAX ? n.slice(0, LEADERBOARD_NAME_MAX - 1) + '…' : n);
+    const entries = [{ name: this.nickname || 'You', fish: this.fishCount, me: true }];
+    for (const id in this.remoteBoats) {
+      const data = this.remoteBoats[id].data;
+      if (data) entries.push({ name: data.nickname || 'Player', fish: data.fishCount || 0, me: false });
+    }
+    entries.sort((a, b) => b.fish - a.fish || (a.me ? -1 : b.me ? 1 : a.name.localeCompare(b.name)));
+    const myRank = entries.findIndex((e) => e.me) + 1;
+    const shown = entries.slice(0, 3).map((e, i) => ({ ...e, rank: i + 1 }));
+    if (myRank > 3) shown.push({ ...entries[myRank - 1], rank: myRank });
+
+    // Panel and medals only change when the number of rows does.
+    if (shown.length !== lb.rowsShown) {
+      lb.rowsShown = shown.length;
+      const h = lb.pad * 2 + lb.titleH + lb.rowH * shown.length;
+      lb.bg.clear()
+        .fillStyle(0x1a1a1a, 0.55).fillRoundedRect(lb.x, lb.y, lb.w, h, 6)
+        .lineStyle(1, 0xffffff, 0.4).strokeRoundedRect(lb.x, lb.y, lb.w, h, 6);
+      if (shown.length === 4) { // divider above our own rank line
+        lb.bg.lineStyle(1, 0xffffff, 0.25).lineBetween(lb.x + lb.pad, lb.rows[3].y - lb.rowH / 2, lb.x + lb.w - lb.pad, lb.rows[3].y - lb.rowH / 2);
+      }
+      const r = Math.round(7 * TOUCH_UI_SCALE);
+      lb.medals.clear();
+      shown.slice(0, 3).forEach((_, i) => {
+        lb.medals.fillStyle(LEADERBOARD_MEDALS[i], 1).fillCircle(lb.rows[i].rank.x, lb.rows[i].y, r)
+          .lineStyle(1.5, 0x1b120c, 1).strokeCircle(lb.rows[i].rank.x, lb.rows[i].y, r);
+      });
+    }
+    lb.rows.forEach((row, i) => {
+      const e = shown[i];
+      const rankText = e ? (i < 3 ? String(e.rank) : '#' + e.rank) : '';
+      const nameText = e ? shorten(e.name) + (e.me && this.nickname ? ' (you)' : '') : '';
+      const fishText = e ? String(e.fish) : '';
+      if (row.rank.text !== rankText) row.rank.setText(rankText);
+      row.rank.setColor(i < 3 ? '#1b120c' : '#ffffff');
+      if (row.name.text !== nameText) row.name.setText(nameText);
+      row.name.setColor(e && e.me ? '#ffd166' : '#ffffff');
+      if (row.fish.text !== fishText) row.fish.setText(fishText);
+    });
+  }
+
   createMinimap() {
     const margin = Math.round(10 * UI_SCALE);
     const worldAspect = WORLD_HEIGHT / WORLD_WIDTH;

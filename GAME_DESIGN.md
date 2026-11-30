@@ -353,6 +353,15 @@ the boat contained.
   camera follows the boat around the world.
 - A small box in the top-left corner shows "Fish: N" — the running
   count of fish the player has caught.
+- **Leaderboard** ("Top Fishers"), right under it: the three players
+  currently in the lake with the most fish, with gold/silver/bronze
+  medals, nicknames (cut to 10 characters; "Player" if none) and fish
+  counts. Your own row is yellow, marked "(you)" if you set a nickname.
+  If you're not in the top 3, an extra line under a divider shows your
+  rank, e.g. "#5 Karol (you) 12". It's live, built from the fish counts
+  every boat already syncs (no extra database data), refreshed twice a
+  second; players drop off when they leave. It doesn't remember past
+  games — an all-time board would need new database storage and rules.
 
 ## Upgrade shop
 - A row of icon buttons along the top-right of the HUD, bought with

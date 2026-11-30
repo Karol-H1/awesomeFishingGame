@@ -1417,6 +1417,22 @@
       touching a rock; pushing into a rock cost 10 health over 1.6s and
       stopped at its edge; log body and sprite both 72x25.
 
+## Done (v60)
+- [x] Live leaderboard (requested): "Top Fishers" panel under the fish
+      counter with the top 3 connected players by fish (medals,
+      nicknames, counts), your row highlighted, and your own rank on an
+      extra line when you're outside the top 3. Uses the already-synced
+      `fishCount`/`nickname` from `/players`, so no rules change.
+      `createLeaderboard()` / `updateLeaderboard()`, refreshed every
+      `LEADERBOARD_REFRESH_MS` (500).
+- [x] Verified at 667x375 with fake remote players: alone -> #1; five
+      players -> top 3 plus "#4 Karol (you)"; climbing to 27 fish moved
+      you to #2; a remote player's synced jump to 40 put them at #1; long
+      nickname cut to "SuperLong…", missing nickname shown as "Player".
+- [ ] Possible follow-up: an all-time / daily leaderboard (needs a new
+      database path + rules, and a decision on what counts, e.g. best
+      single-game fish).
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the
