@@ -90,7 +90,7 @@
 </head>
 <body>
 <div id="game-container"></div>
-<div id="hint">WASD to paddle around the lake &nbsp;|&nbsp; Click to cast the hook &nbsp;|&nbsp; H to toggle hitbox view &nbsp;|&nbsp; R to restart</div>
+<div id="hint">WASD to paddle around the lake &nbsp;|&nbsp; Click to cast the hook &nbsp;|&nbsp; H to toggle hitbox view &nbsp;|&nbsp; M to mute music &nbsp;|&nbsp; R to restart</div>
 <div id="rotate-prompt">
   <svg class="rotate-icon" viewBox="0 0 120 120" aria-hidden="true">
     <defs>
@@ -544,6 +544,20 @@ const UPGRADE_BAR_HEIGHT = Math.max(3, Math.round(5 * TOUCH_UI_SCALE)); // icon 
 // the world's border. Used only to keep a click on the HUD from also
 // casting the hook underneath it — see the pointerdown handler below.
 const TOP_HUD_HEIGHT = Math.round(90 * UI_SCALE);
+
+// Background music — "Luster's theme", made for the game by Luster.
+// Loaded in the background once a game starts (see startMusic()), so
+// the 6.5 MB file never delays the title screen or the first frame,
+// then loops for the rest of the session, across restarts (Phaser's
+// sound manager belongs to the game, not a scene). The mute choice is
+// remembered in localStorage.
+const MUSIC_KEY = 'music';
+const MUSIC_FILE = 'assets/audio/luster-theme.wav';
+const MUSIC_VOLUME = 0.4;
+const MUSIC_BUTTON_SIZE = Math.round(36 * TOUCH_UI_SCALE);
+function musicMuted() {
+  return localStorage.getItem('musicMuted') === '1';
+}
 
 // Touch controls — only created on IS_TOUCH_DEVICE (see
 // createTouchControls()). Joystick bottom-left replaces WASD; hook
@@ -1096,6 +1110,16 @@ class TitleScene extends Phaser.Scene {
       if (!this.controlsOpen && document.activeElement !== nicknameInput) this.startGame();
     });
 
+    // Credit for the music, tucked in the bottom-right corner, clear of
+    // the centered stack above.
+    this.add.text(WIDTH - Math.round(10 * TOUCH_UI_SCALE), HEIGHT - Math.round(8 * TOUCH_UI_SCALE), '\u266A Music by Luster', {
+      fontFamily: 'sans-serif',
+      fontSize: Math.round(12 * TOUCH_UI_SCALE) + 'px',
+      color: '#eaf4ff',
+      stroke: '#1a3a5c',
+      strokeThickness: 3
+    }).setOrigin(1, 1).setAlpha(0.85);
+
     this.controlsOpen = false;
     // controlsY was already computed above as part of the same
     // sequential stack Play and the nickname input belong to — passed
@@ -1165,6 +1189,7 @@ class TitleScene extends Phaser.Scene {
       'Space — cast at the nearest fish, shark, or player automatically',
       "Hooking another player's boat damages them and steals fish",
       'Buy upgrades with caught fish from the top-right bar',
+      'M (or the speaker button) — mute or unmute the music',
       'H — toggle hitbox debug view, R — restart'
     ];
 
@@ -1632,6 +1657,11 @@ class MainScene extends Phaser.Scene {
 
     // Shop — a row of icon buttons, top-right, bought with caught fish.
     this.createUpgradeButtons();
+
+    // Music: mute button left of the shop, M toggles too.
+    this.createMusicButton();
+    this.input.keyboard.on('keydown-M', () => this.toggleMusic());
+    this.startMusic();
 
     // Game over state, restart key, and message
     this.gameOver = false;
@@ -3159,6 +3189,66 @@ class MainScene extends Phaser.Scene {
     return kinds[kinds.length - 1];
   }
 
+  // Plays the music, loading it first if this is the first game of the
+  // session. A restart mid-download (the scene's loader is reset) just
+  // starts the download again on the next create().
+  startMusic() {
+    if (this.cache.audio.exists(MUSIC_KEY)) { this.playMusic(); return; }
+    this.load.audio(MUSIC_KEY, MUSIC_FILE);
+    this.load.once('filecomplete-audio-' + MUSIC_KEY, () => this.playMusic());
+    this.load.once('loaderror', (file) => { if (file.key === MUSIC_KEY) console.warn('Music failed to load:', file.src); });
+    this.load.start();
+  }
+
+  playMusic() {
+    let music = this.sound.get(MUSIC_KEY);
+    if (!music) music = this.sound.add(MUSIC_KEY, { loop: true, volume: MUSIC_VOLUME });
+    music.setMute(musicMuted());
+    if (!music.isPlaying) music.play();
+  }
+
+  toggleMusic() {
+    localStorage.setItem('musicMuted', musicMuted() ? '0' : '1');
+    const music = this.sound.get(MUSIC_KEY);
+    if (music) music.setMute(musicMuted());
+    this.drawMusicButton();
+  }
+
+  // A small square button with a speaker: sound waves when on, a red X
+  // when muted. In the top HUD strip, so tapping it never casts.
+  createMusicButton() {
+    const s = MUSIC_BUTTON_SIZE;
+    const x = this.shopStartX - UPGRADE_BUTTON_GAP - s;
+    const y = Math.round(10 * UI_SCALE);
+    this.musicButton = { x, y, g: this.add.graphics().setDepth(DEPTH_TOUCH_UI).setScrollFactor(0) };
+    this.drawMusicButton();
+    const zone = this.add.zone(x + s / 2, y + s / 2, s, s).setScrollFactor(0);
+    zone.setInteractive({ useHandCursor: true });
+    zone.on('pointerdown', () => this.toggleMusic());
+  }
+
+  drawMusicButton() {
+    const { x, y, g } = this.musicButton;
+    const s = MUSIC_BUTTON_SIZE, u = s / 36; // drawn on a 36px grid
+    const muted = musicMuted();
+    g.clear();
+    g.fillStyle(0x1a1a1a, 0.55).fillRoundedRect(x, y, s, s, 6);
+    g.lineStyle(1, 0xffffff, 0.4).strokeRoundedRect(x, y, s, s, 6);
+    // Speaker: a box plus a cone.
+    g.fillStyle(0xffffff, muted ? 0.55 : 1);
+    g.fillRect(x + 8 * u, y + 14 * u, 5 * u, 8 * u);
+    g.fillTriangle(x + 11 * u, y + 18 * u, x + 19 * u, y + 9 * u, x + 19 * u, y + 27 * u);
+    if (muted) {
+      g.lineStyle(2.5 * u, 0xff6b6b, 1);
+      g.lineBetween(x + 22 * u, y + 14 * u, x + 30 * u, y + 22 * u);
+      g.lineBetween(x + 30 * u, y + 14 * u, x + 22 * u, y + 22 * u);
+    } else {
+      g.lineStyle(2 * u, 0xffd166, 1);
+      g.beginPath(); g.arc(x + 19 * u, y + 18 * u, 5 * u, -0.8, 0.8); g.strokePath();
+      g.beginPath(); g.arc(x + 19 * u, y + 18 * u, 10 * u, -0.8, 0.8); g.strokePath();
+    }
+  }
+
   createUpgradeButtons() {
     // Each entry is the whole definition of one upgrade — cost, icon,
     // when it's purchasable, and what buying it does. Adding another
@@ -3251,6 +3341,7 @@ class MainScene extends Phaser.Scene {
     const rowWidth = defs.length * UPGRADE_BUTTON_W + (defs.length - 1) * UPGRADE_BUTTON_GAP;
     const margin = Math.round(10 * UI_SCALE);
     const startX = WIDTH - margin - rowWidth;
+    this.shopStartX = startX; // the music button sits just left of the row
     const y = margin;
 
     // Icon/cost vertical offsets within the button, tuned against the

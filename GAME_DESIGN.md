@@ -114,6 +114,17 @@ the boat contained.
   asymmetric (sharper point at the bow), and the fisherman sits facing
   the bow (with a small nose nub confirming which way he's looking).
 
+## Music
+- Background music by **Luster**, made for the game: a 34-second track
+  (`assets/audio/luster-theme.wav`) that loops for the whole session,
+  starting when you press Play (browsers only allow sound after a tap
+  or click). It keeps playing across restarts and pauses while the tab
+  is in the background.
+- Credited on the title screen ("♪ Music by Luster", bottom-right).
+- A speaker button just left of the shop row mutes/unmutes it (also the
+  M key); the choice is remembered on that device. Volume is 40%, so it
+  sits under the game rather than over it.
+
 ## Health
 - Boat starts at 100 health. Max health can rise to 225 with the Hull
   upgrade (see Upgrade shop). Damage is in fixed points, not a
@@ -777,6 +788,7 @@ the boat contained.
 | Click | Cast the hook toward the clicked point — catches fish, or hits another player's boat if it's closer |
 | Space | Cast the hook at the nearest catchable thing in range (fish/shark/player) automatically |
 | H   | Toggle hitbox debug view |
+| M   | Mute / unmute the music (same as the speaker button) |
 | R   | Restart the game |
 | Restart button | Same as R — click/tap it after sinking to restart |
 

@@ -1456,6 +1456,21 @@
 - [ ] Possible follow-ups: a difficulty setting; shared bots that every player sees (would
       need a host client and database/rules changes).
 
+## Done (v64)
+- [x] Background music by Luster (requested): `assets/audio/luster-theme.wav`
+      loops from the Play press on, at 40% volume, carried across
+      restarts; loaded in the background so it doesn't delay the start.
+      Speaker button left of the shop + M key to mute (remembered).
+      "♪ Music by Luster" credit on the title screen; M added to the
+      hint bar and the Controls panel.
+- [x] Verified: after clicking Play the track loaded (33.98s, looping,
+      volume 0.4, audio context running); clicking the speaker muted it
+      without casting and saved the choice; a restart kept exactly one
+      copy playing, still muted; M unmuted it.
+- [ ] Possible follow-up: the WAV is 6.5 MB; an MP3/OGG copy (~0.5-1 MB)
+      would load faster on phone data, but needs an encoder (e.g.
+      ffmpeg) that isn't installed here.
+
 ## Done (v63)
 - [x] Fart bombs (requested): once Hull is maxed, its shop button becomes
       Fart Bomb (30 fish, up to 3 out at once, bar = bombs left). A bomb

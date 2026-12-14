@@ -18,6 +18,7 @@ database.rules.json  - Firebase Realtime Database security rules (pasted into th
 TEXTURES.md          - Art brief: every texture's key, size, facing, and hitbox
 tools/               - make_shore_svgs.py: generates the water/shore/corner SVGs
 assets/textures/     - Real art files (PNG/SVG), hooked up in TEXTURE_SPECS
+assets/audio/        - Music (luster-theme.wav, by Luster)
 GAME_DESIGN.md       - What the game is and what's in/out of scope
 ARCHITECTURE.md      - This file
 TODO.md              - Running list of planned work
@@ -237,6 +238,23 @@ identical result independently, not the result itself:
   any bomb older than `FART_BOMB_LIFETIME_MS`, whoever owns it, so bombs
   left by a client that never cleaned up still go; `addBomb()` ignores
   already-expired records.
+
+## Music
+- `MainScene.startMusic()` (end of the shop setup in `create()`) plays
+  `MUSIC_KEY` if it's already in the audio cache, otherwise queues
+  `this.load.audio()` on the scene's loader and calls `this.load.start()`
+  — after `preload()` has finished, so the 6.5 MB WAV downloads in the
+  background instead of holding up the first frame. `playMusic()` reuses
+  the existing sound from `this.sound` (the game-wide sound manager), so
+  restarts never stack a second copy; a restart mid-download just
+  re-queues it.
+- Audio is only unlocked by a user gesture; Play is one, and Phaser's
+  WebAudio manager queues `play()` until unlocked anyway. Phaser pauses
+  sound while the game is blurred/hidden.
+- Mute: `toggleMusic()` flips `localStorage.musicMuted` and the sound's
+  `mute`; `createMusicButton()`/`drawMusicButton()` draw the speaker
+  button left of the shop row (`this.shopStartX`), inside the top HUD
+  strip so tapping it never casts. M is bound in `create()`.
 
 ## Clock-skew correction (`serverNow()`)
 Every "compute position from wall-clock time" trick above (driftwood,
