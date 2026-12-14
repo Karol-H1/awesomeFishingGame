@@ -1,0 +1,53 @@
+<!-- Fart bomb, revealed. Same 256x128 frame and catfish silhouette as fish-catfish.svg (so it sits
+     exactly where the fake catfish shadow was), but caught it turns out to be a bloated, sickly-green
+     balloon of a catfish: puffed-up belly, X'd-out eyes, a cork jammed in its mouth, a lit fuse
+     sizzling out of its tail, and stink wafting off it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128" viewBox="0 0 256 128">
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- stink lines rising off the back -->
+    <g fill="none" stroke="#b8e07a" stroke-width="5" opacity="0.9">
+      <path d="M96 22 Q88 14 96 6 Q104 -2 96 -8"/>
+      <path d="M130 18 Q122 10 130 2"/>
+      <path d="M112 116 Q104 122 112 128"/>
+    </g>
+    <!-- droopy whiskers -->
+    <path d="M226 46 Q214 10 150 12" fill="none" stroke="#24331a" stroke-width="9"/>
+    <path d="M226 82 Q214 118 150 116" fill="none" stroke="#24331a" stroke-width="9"/>
+    <path d="M238 54 Q252 40 248 22" fill="none" stroke="#24331a" stroke-width="7"/>
+    <path d="M238 74 Q252 88 248 106" fill="none" stroke="#24331a" stroke-width="7"/>
+    <!-- lit fuse curling out of the tail -->
+    <path d="M40 64 Q26 52 30 40 Q34 28 22 22" fill="none" stroke="#3a2a14" stroke-width="7"/>
+    <path d="M40 64 Q26 52 30 40 Q34 28 22 22" fill="none" stroke="#c9a36a" stroke-width="3" stroke-dasharray="4 5"/>
+    <g transform="translate(20 20)">
+      <path d="M0 -15 L4 -5 L15 -6 L6 1 L11 12 L0 5 L-11 12 L-6 1 L-15 -6 L-4 -5 Z" fill="#ffd54a" stroke="#ff7a1a" stroke-width="3"/>
+      <circle r="4" fill="#fff6c2"/>
+    </g>
+    <!-- stubby tail fin -->
+    <path d="M58 64 Q36 44 24 52 Q32 64 24 76 Q36 84 58 64 Z" fill="#6f8f3a" stroke="#24331a" stroke-width="4"/>
+    <!-- side fins, sticking out stiff -->
+    <path d="M168 30 Q160 10 140 8 Q150 24 156 36 Z" fill="#8fb04a" stroke="#24331a" stroke-width="4"/>
+    <path d="M168 98 Q160 118 140 120 Q150 104 156 92 Z" fill="#8fb04a" stroke="#24331a" stroke-width="4"/>
+    <!-- bloated balloon body -->
+    <path d="M50 64 Q56 26 120 22 Q190 18 228 40 Q246 52 246 64 Q246 76 228 88 Q190 110 120 106 Q56 102 50 64 Z" fill="#8cb847" stroke="#24331a" stroke-width="4"/>
+    <!-- swollen belly sheen -->
+    <ellipse cx="128" cy="64" rx="56" ry="28" fill="#b5dc6a"/>
+    <ellipse cx="110" cy="48" rx="22" ry="8" fill="#e6f7b8" opacity="0.8"/>
+    <!-- queasy purple spots -->
+    <g fill="#6a4a7a" opacity="0.75">
+      <circle cx="84" cy="44" r="6"/><circle cx="168" cy="40" r="5"/><circle cx="182" cy="86" r="7"/>
+      <circle cx="80" cy="84" r="5"/><circle cx="150" cy="96" r="4"/>
+    </g>
+    <!-- danger stripe band, like a cartoon bomb casing -->
+    <path d="M196 30 Q206 64 196 98" fill="none" stroke="#24331a" stroke-width="12"/>
+    <path d="M196 30 Q206 64 196 98" fill="none" stroke="#ffd54a" stroke-width="6" stroke-dasharray="8 8"/>
+    <!-- cork jammed in the mouth -->
+    <rect x="238" y="54" width="16" height="20" rx="4" fill="#c98a4a" stroke="#24331a" stroke-width="4"/>
+    <!-- X'd-out eyes -->
+    <g stroke="#24331a" stroke-width="4">
+      <circle cx="220" cy="46" r="7" fill="#f2f5c0"/>
+      <circle cx="220" cy="82" r="7" fill="#f2f5c0"/>
+      <path d="M216 42 L224 50 M224 42 L216 50"/>
+      <path d="M216 78 L224 86 M224 78 L216 86"/>
+    </g>
+  </g>
+</svg>

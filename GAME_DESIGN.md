@@ -346,6 +346,28 @@ the boat contained.
 - While stunned, a "Shark Attack" callout appears above the boat, for
   exactly as long as the stun lasts.
 
+## Fart bombs
+- Once your Hull is maxed (level 5), the Hull shop button turns into a
+  **Fart Bomb** button (icon: a green catfish-bomb with a lit fuse,
+  leaking stink). Each bomb costs a flat 30 fish.
+- Pressing it drops a bomb just behind your boat. It sits still in the
+  water looking exactly like a catfish's shadow, rocking gently in
+  place. Only you can tell it's yours: your own bombs show as a green
+  shadow, and your hook and auto-aim pass over them.
+- Up to 3 of your bombs can be out at once; the button's bar shows how
+  many you have left to drop (gold = ready). A slot comes back when a
+  bomb goes off or fizzles out after 2 minutes. Your bombs also vanish
+  if you leave the game.
+- Whoever hooks one (a real player or a bot) reels in a bloated,
+  green, fuse-lit stink-fish trailing gas. When it reaches their boat
+  it bursts into a green gas cloud: they're stunned for 2 seconds (boat
+  tinted green, "Pee-yew!" above it) and lose **half their max
+  health**. Two bombs sink a full-health boat. Other players see the
+  cloud around the gassed boat too.
+- Bots at max hull drop bombs too (tanks most often). A bot's bombs exist
+  only in your game, like the bots themselves, and hurt you and other
+  bots. Bots fall for bombs (but never their own).
+
 ## HUD
 - A fixed screen overlay (`setScrollFactor(0)` on every HUD element,
   see Camera and minimap above) rather than baked into the top of the
@@ -411,7 +433,8 @@ the boat contained.
       upgrades still moves at a pace that looks believable for its size
       (e.g. with 6 speed upgrades: 190 px/s small vs. 100 px/s maxed).
     Other players see your hull level: bigger boat, and a health bar
-    scaled to your real max. (Planned follow-up: a rock garden with gaps
+    scaled to your real max. Once maxed, the button becomes the Fart
+    Bomb button (see Fart bombs above). (Planned follow-up: a rock garden with gaps
     only small boats fit through, as a refuge from big ones.)
 - The row is right-aligned and lays itself out from however many
   upgrades are defined, so adding more later doesn't need repositioning.
@@ -585,7 +608,9 @@ the boat contained.
   speedsters boat speed, tanks the hull, balanced bots spread out. The
   upgrades really apply (a bot that buys enough hull becomes the
   warship and fires harpoons), and a light blue "Hull ↑" style popup
-  over the bot shows each purchase. A sunk bot comes back like a new
+  over the bot shows each purchase. Once a bot's hull is maxed it can
+  also spend 30 fish on a fart bomb, dropped secretly (no popup). A sunk
+  bot comes back like a new
   player: no fish, no upgrades, a random starting hull.
 - About half the bots are aggressive: every 8-14 seconds, if you're in
   range, they hook you like a real player would (10 damage, steal up to

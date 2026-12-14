@@ -201,6 +201,43 @@ identical result independently, not the result itself:
   is removed — fish aren't owned by any one player, so one player
   restarting must never wipe the shared lake for everyone else.
 
+## Fart bombs
+- Shared bombs live under `/bombs/{id}`: `{ owner, cx, cy, rot,
+  spawnTime }`. `setupBombSync()` listens like `setupFishSync()`;
+  `addBomb()` creates a sprite with the catfish texture and pushes it
+  into `this.fish` / `this.fishSprites` with `isBomb`, `owner` and
+  catfish's `kindDef`, so the hook, auto-aim and bot targeting treat it
+  as a catfish. `child_removed` reuses `removeFish()`.
+- `updateFish()` skips the orbit for bombs (they only sway around
+  `baseRotation`); `spawnFish()` doesn't count them toward `FISH_MAX`.
+- Dropping: the Hull shop def has a `becomes` def; `tryPurchase()` swaps
+  the button to it (icon and bar too) once Hull is maxed. Its `apply` is
+  `dropFartBomb()` -> `dropBomb()`, which pushes the record with an
+  `onDisconnect().remove()`. For a bot owner, `dropBomb()` instead calls
+  `addBomb()` with a `localbomb-N` id and `isLocal` (never written to
+  Firebase). `bombCount(owner)` caps each owner at
+  `FART_BOMB_MAX_ACTIVE`.
+- Catching: `catchFish()` swaps to `fartBombTexture` and calls
+  `consumeBomb()` (Firebase delete, or local removal);
+  `removeFish()`'s hooked-fish special case keeps the sprite for
+  delivery. `updateHook()` trails `spawnGasPuff()`s; on arrival
+  `deliverFartBomb()` sets `stunKind = 'fart'`, `stunnedUntil` and
+  `gassedUntil`, spawns `spawnGasCloud()`, and applies
+  `maxHealth * FART_BOMB_DAMAGE_FRACTION`. `update()` picks tint and
+  callout (`fartText` / `sharkAttackText`) by `stunKind`.
+- Others see the cloud through the synced `gassed` boolean:
+  `updateRemoteBoat()` spawns a cloud on its false -> true edge. Bots
+  set it through `botData()` while `bot.stunnedUntil` is ahead.
+- Bots: `updateBot()` treats a hooked bomb like a fish catch: `gasBot()`
+  stuns, halves health, and the bomb is consumed (our own shared bomb is
+  deleted for everyone; anyone else's only disappears locally).
+  `botShop()` adds a `bomb` option (weight in `BOT_PERSONALITIES`) once
+  the bot's hull is maxed.
+- Expiry: `sweepExpiredBombs()` (every `FART_BOMB_SWEEP_MS`) consumes
+  any bomb older than `FART_BOMB_LIFETIME_MS`, whoever owns it, so bombs
+  left by a client that never cleaned up still go; `addBomb()` ignores
+  already-expired records.
+
 ## Clock-skew correction (`serverNow()`)
 Every "compute position from wall-clock time" trick above (driftwood,
 fish) assumed every device's clock reads the same real moment. That
@@ -262,12 +299,15 @@ the sprite toward those targets every frame instead:
   into the Firebase console (no Firebase CLI setup in this repo). They
   mirror the exact shape of every write in `index.html`:
   - `/players/{uid}`: readable by any signed-in player, writable only by
-    that uid; must contain exactly the 10 fields `update()`'s
-    `playerRef.set()` writes.
+    that uid; must contain the 10 required fields `update()`'s
+    `playerRef.set()` writes, plus optional `hullLevel` and `gassed`.
   - `/hits/{uid}/{hitId}`: readable only by `uid`; any signed-in player
     may create a hit, only `uid` may delete one (`handleIncomingHit()`).
   - `/fish/{id}`: readable by any signed-in player; create (from
     `pushSwimmer()`) or delete (from `catchFish()`) only, never edit.
+  - `/bombs/{id}`: readable by any signed-in player; created only with
+    `owner` equal to the writer's uid, deleted by anyone (catching or
+    expiry), never edited.
   - Everything else is denied by default.
 - **Constants duplicated in the rules** (JSON has no comments, so they're
   noted here): world size 4200x2800 (`WORLD_WIDTH/HEIGHT`) bounds fish

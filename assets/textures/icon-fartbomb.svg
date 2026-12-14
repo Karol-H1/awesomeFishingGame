@@ -1,0 +1,37 @@
+<!-- Shop icon: Fart Bomb - replaces the Hull button once the hull is maxed. A round cartoon bomb wearing
+     catfish whiskers and a tail fin, lit fuse on top, leaking a green stink cloud. Drawn at 112x112
+     (4x the ~28px shop icon); shown on a dark button. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- stink cloud puffing out the back -->
+    <g fill="#9ccc65" stroke="#1b120c" stroke-width="3">
+      <circle cx="18" cy="84" r="12"/>
+      <circle cx="10" cy="68" r="8"/>
+      <circle cx="30" cy="98" r="9"/>
+    </g>
+    <g fill="#c5e1a5"><circle cx="15" cy="80" r="4"/><circle cx="28" cy="95" r="3"/></g>
+    <!-- tail fin on the left -->
+    <path d="M30 64 Q14 50 8 56 Q16 64 8 72 Q14 78 30 64 Z" fill="#6f8f3a" stroke="#1b120c" stroke-width="3"/>
+    <!-- fuse and spark -->
+    <path d="M70 30 Q74 18 84 16 Q92 14 94 8" fill="none" stroke="#1b120c" stroke-width="6"/>
+    <path d="M70 30 Q74 18 84 16 Q92 14 94 8" fill="none" stroke="#c9a36a" stroke-width="2.5" stroke-dasharray="3 4"/>
+    <g transform="translate(96 8)">
+      <path d="M0 -9 L3 -3 L9 -4 L4 1 L7 8 L0 3 L-7 8 L-4 1 L-9 -4 L-3 -3 Z" fill="#ffd54a" stroke="#ff7a1a" stroke-width="2"/>
+    </g>
+    <!-- fuse cap -->
+    <rect x="61" y="26" width="16" height="10" rx="3" fill="#4a4f5a" stroke="#1b120c" stroke-width="3" transform="rotate(20 69 31)"/>
+    <!-- round bomb body, catfish green -->
+    <circle cx="58" cy="64" r="32" fill="#7cab3e" stroke="#1b120c" stroke-width="4"/>
+    <ellipse cx="48" cy="52" rx="12" ry="7" fill="#d8f0a0" opacity="0.85" transform="rotate(-30 48 52)"/>
+    <!-- whiskers on the right -->
+    <g fill="none" stroke="#1b120c" stroke-width="4">
+      <path d="M86 58 Q98 50 106 40"/>
+      <path d="M86 70 Q98 78 106 88"/>
+      <path d="M88 64 Q100 64 108 62"/>
+    </g>
+    <!-- mean little face -->
+    <circle cx="74" cy="58" r="4" fill="#1b120c"/>
+    <path d="M66 50 L80 54" stroke="#1b120c" stroke-width="3"/>
+    <path d="M68 74 Q76 70 84 74" fill="none" stroke="#1b120c" stroke-width="3"/>
+  </g>
+</svg>

@@ -16,6 +16,7 @@
         "hookNx": { ".validate": "newData.isNumber() && newData.val() >= -0.5 && newData.val() <= 1.5" },
         "hookNy": { ".validate": "newData.isNumber() && newData.val() >= -0.5 && newData.val() <= 1.5" },
         "nickname": { ".validate": "newData.isString() && newData.val().length <= 16" },
+        "gassed": { ".validate": "newData.isBoolean()" },
         "$other": { ".validate": false }
       }
     },
@@ -44,6 +45,20 @@
         "spawnTime": { ".validate": "newData.isNumber() && newData.val() >= now - 300000 && newData.val() <= now + 300000" },
         "isShark": { ".validate": "newData.isBoolean()" },
         "kind": { ".validate": "newData.val() === 'minnow' || newData.val() === 'bass' || newData.val() === 'catfish'" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "bombs": {
+      ".read": "auth != null",
+      "$bombId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || !newData.exists())",
+        ".validate": "newData.hasChildren(['owner', 'cx', 'cy', 'rot', 'spawnTime'])",
+        "owner": { ".validate": "newData.isString()" },
+        "cx": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4200" },
+        "cy": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2800" },
+        "rot": { ".validate": "newData.isNumber() && newData.val() >= -4 && newData.val() <= 4" },
+        "spawnTime": { ".validate": "newData.isNumber() && newData.val() >= now - 300000 && newData.val() <= now + 300000" },
         "$other": { ".validate": false }
       }
     }

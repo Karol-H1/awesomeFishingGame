@@ -1456,6 +1456,29 @@
 - [ ] Possible follow-ups: a difficulty setting; shared bots that every player sees (would
       need a host client and database/rules changes).
 
+## Done (v63)
+- [x] Fart bombs (requested): once Hull is maxed, its shop button becomes
+      Fart Bomb (30 fish, up to 3 out at once, bar = bombs left). A bomb
+      sits behind the boat disguised as a still catfish (owner sees it
+      green, can't hook it); whoever hooks one reels in a bloated
+      stink-fish, then gets a green gas cloud, a 2s stun ("Pee-yew!") and
+      loses half their max health. Shared under /bombs (new rules), gone
+      after 2 minutes or when the owner leaves; others see the cloud via
+      a synced `gassed` flag. Bots at max hull drop local bombs and fall
+      for bombs. New art: `fart-bomb.svg`, `icon-fartbomb.svg`; the gas
+      puff is drawn in code.
+- [x] Verified locally: the Hull button turns into Fart Bomb at level 5;
+      hooking a bomb swapped it to the stink-fish with a gas trail, and
+      delivery took 225 -> 112.5 health with a 2s green stun, the
+      callout and the cloud (screenshot). A maxed bot bought 3 bombs and
+      stopped at the cap; three bots fell for bombs, each losing half its
+      max health with `gassed` set. After the new rules were published,
+      a two-tab test: the owner's bomb was stored in /bombs (shown
+      green to the owner, skipped by their hook); the second player saw
+      a normal catfish shadow, hooked it, dropped 100 -> 50, the bomb
+      left the database (owner's slot came back), and the owner saw the
+      gas cloud at the other boat from the synced `gassed` flag.
+
 ## Done (v62)
 - [x] Bots buy upgrades (requested), with the player's prices, increments
       and caps: repair first under half health, otherwise save for an
