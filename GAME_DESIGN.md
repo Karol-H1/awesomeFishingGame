@@ -122,7 +122,7 @@ the boat contained.
   is in the background.
 - Credited on the title screen ("♪ Music by Luster", bottom-right).
 - A speaker button just left of the shop row mutes/unmutes it (also the
-  M key); the choice is remembered on that device. Volume is 40%, so it
+  M key); the choice is remembered on that device. Volume is 25% (lowered from 40% on request), so it
   sits under the game rather than over it.
 
 ## Health

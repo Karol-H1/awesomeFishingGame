@@ -1458,7 +1458,7 @@
 
 ## Done (v64)
 - [x] Background music by Luster (requested): `assets/audio/luster-theme.wav`
-      loops from the Play press on, at 40% volume, carried across
+      loops from the Play press on, at 40% volume (later lowered to 25% on request), carried across
       restarts; loaded in the background so it doesn't delay the start.
       Speaker button left of the shop + M key to mute (remembered).
       "♪ Music by Luster" credit on the title screen; M added to the
