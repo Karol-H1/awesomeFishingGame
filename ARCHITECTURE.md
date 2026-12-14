@@ -375,6 +375,15 @@ the sprite toward those targets every frame instead:
   `BOT_CATCH_HIDE_MS`; hidden fish still count toward this client's
   `FISH_MAX` check, so bots never cause extra fish to be pushed to the
   shared pool.
+- Upgrades: `resetBotLoadout()` gives a bot `levels`/`costs` mirroring
+  the player's shop (a random starting hull priced as already bought);
+  `applyBotStats()` derives speed, hook range and hook speed with the
+  player's formulas; `botShop()` (each frame, rate-limited by
+  `BOT_SHOP_INTERVAL_MS`) repairs under `BOT_REPAIR_BELOW` health,
+  otherwise picks a `saveFor` upgrade by `BOT_PERSONALITIES` weights and
+  buys it when affordable. Hull purchases keep the health ratio and
+  change `hullLevel`, which drives the boat texture and gear like a
+  player's.
 - `updateBotCount()` (every `BOT_COUNT_CHECK_MS`) keeps us + real
   players + bots at `BOT_LOBBY_TARGET`.
 - Movement: no physics. `botBlocked()` rejects points near a rock,

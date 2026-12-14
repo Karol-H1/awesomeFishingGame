@@ -570,13 +570,23 @@ the boat contained.
   so each player has their own crew and other players never see yours.
   Their names (fishing puns like "Salty Sam", "Bobber Bob") are shown in
   light blue, on their boats and on the leaderboard.
-- Each bot gets a random boat (hull level 0-3: rowboat or skiff, with the
-  matching gear) and fishes like a player: sails to a nearby fish,
+- Each bot starts with a random boat (hull level 0-3: rowboat or skiff,
+  with the matching gear) and fishes like a player: sails to a nearby fish,
   steering around rock clusters and staying out of the rock gardens,
   casts, and sometimes misses (70% catch chance, a 2.5-5s pause between
   casts — roughly a human's pace). A fish a bot catches disappears only
   in your game and swims back after 30 seconds; the shared fish pool is
   never touched.
+- Bots spend their fish in the same shop as you (same prices, +2 per
+  purchase, same caps), at most one purchase every 1.5 seconds: a repair
+  first if they're under half health, otherwise they save up for one
+  upgrade, buy it, then pick the next. Each bot has a personality that
+  weights its picks: anglers favor hook range and hook speed,
+  speedsters boat speed, tanks the hull, balanced bots spread out. The
+  upgrades really apply (a bot that buys enough hull becomes the
+  warship and fires harpoons), and a light blue "Hull ↑" style popup
+  over the bot shows each purchase. A sunk bot comes back like a new
+  player: no fish, no upgrades, a random starting hull.
 - About half the bots are aggressive: every 8-14 seconds, if you're in
   range, they hook you like a real player would (10 damage, steal up to
   2 fish). You can hook any bot back to steal its fish; enough hits sink

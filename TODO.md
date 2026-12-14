@@ -1453,9 +1453,28 @@
       18 hits and respawned 5s later at full health; adding a fake real
       player dropped bots 5 -> 4 and removing it restored 5; a clean run
       had no console warnings or errors.
-- [ ] Possible follow-ups: bots that buy upgrades as they collect fish;
-      a difficulty setting; shared bots that every player sees (would
+- [ ] Possible follow-ups: a difficulty setting; shared bots that every player sees (would
       need a host client and database/rules changes).
+
+## Done (v62)
+- [x] Bots buy upgrades (requested), with the player's prices, increments
+      and caps: repair first under half health, otherwise save for an
+      upgrade chosen by personality (angler / speedster / tank /
+      balanced) and buy it when affordable, at most once per 1.5s, with a
+      light blue "<upgrade> ↑" popup. Upgrades apply to the bot's speed,
+      hook range and hook speed; hull purchases change its boat and gear
+      (up to the harpoon warship). Respawned bots start over.
+- [x] Verified: a bot given 1000 fish bought 21 upgrades paying exactly
+      the player's prices (hull from its starting level, others 5..15)
+      and stopped at the caps (speed 80 after hull 5's slowdown, range
+      275, hook speed 600); a bot at 40% health with 4 fish repaired to
+      full for 3. The browser pane was hidden (throttled to ~1 fps), so
+      a natural run was simulated by stepping the game loop: over ~2 game
+      minutes 15 purchases matched personalities (speedster -> speed,
+      angler -> hook speed). Popups first stacked and covered the name
+      label for a rich bot buying every frame, so purchases are now
+      rate-limited (measured 1.5s apart) and the popup starts above the
+      name.
 
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/

@@ -735,6 +735,17 @@ const BOT_RESPAWN_MS = 5000;          // a sunk bot comes back this long after s
 const BOT_AGGRESSIVE_CHANCE = 0.5;    // share of bots that will hook the player
 const BOT_CAST_COOLDOWN_MIN_MS = 2500; // pause after reeling in before the next cast...
 const BOT_CAST_COOLDOWN_MAX_MS = 5000; // ...so a bot fishes at roughly a human's pace
+// Bots shop like players (same prices, increments and caps). Each has a
+// personality weighting which upgrade it saves for next.
+const BOT_REPAIR_BELOW = 0.5; // repair first when under this share of max health
+const BOT_SHOP_INTERVAL_MS = 1500; // at most one purchase this often, so a rich bot's popups don't pile up
+const BOT_PERSONALITIES = {
+  angler:    { speed: 1, range: 3, hookSpeed: 3, hull: 1 },
+  speedster: { speed: 4, range: 1, hookSpeed: 2, hull: 0.5 },
+  tank:      { speed: 1, range: 1, hookSpeed: 1, hull: 4 },
+  balanced:  { speed: 1, range: 1, hookSpeed: 1, hull: 1 }
+};
+const BOT_UPGRADE_LABELS = { speed: 'Speed', range: 'Range', hookSpeed: 'Hook Speed', hull: 'Hull', repair: 'Repair' };
 const BOT_CATCH_CHANCE = 0.7;         // and sometimes misses (first test: no pause, no misses = ~1.3 fish/sec per bot)
 const BOT_ATTACK_COOLDOWN_MIN_MS = 8000;
 const BOT_ATTACK_COOLDOWN_MAX_MS = 14000;
@@ -1980,19 +1991,19 @@ class MainScene extends Phaser.Scene {
   spawnBot() {
     const used = new Set(Object.values(this.remoteBoats).filter((r) => r.isBot).map((r) => r.bot.name));
     const free = BOT_NAMES.filter((n) => !used.has(n));
-    const hullLevel = Phaser.Math.Between(0, BOT_MAX_HULL);
     const pos = this.pickSpawnPoint();
     const bot = {
       id: 'bot-' + (++this.botSeq),
       name: Phaser.Utils.Array.GetRandom(free.length ? free : BOT_NAMES),
-      hullLevel, x: pos.x, y: pos.y, rotation: Math.random() * Math.PI * 2,
-      fish: 0, health: hullMaxHealth(hullLevel), sunk: false, sunkUntil: 0,
-      speed: BOAT_SPEED * hullSpeedFactor(hullLevel) * BOT_SPEED_FACTOR,
+      x: pos.x, y: pos.y, rotation: Math.random() * Math.PI * 2,
+      sunk: false, sunkUntil: 0,
+      personality: Phaser.Utils.Array.GetRandom(Object.keys(BOT_PERSONALITIES)),
       aggressive: Math.random() < BOT_AGGRESSIVE_CHANCE,
       nextThinkAt: 0, nextCastAt: 0, nextAttackAt: this.time.now + Phaser.Math.Between(BOT_ATTACK_COOLDOWN_MIN_MS, BOT_ATTACK_COOLDOWN_MAX_MS),
       target: null, wander: null,
       hook: { state: 'idle', x: pos.x, y: pos.y, tx: 0, ty: 0, kind: null, fishId: null }
     };
+    this.resetBotLoadout(bot);
     this.addRemoteBoat(bot.id, this.botData(bot));
     const remote = this.remoteBoats[bot.id];
     remote.isBot = true;
@@ -2041,11 +2052,13 @@ class MainScene extends Phaser.Scene {
     if (bot.sunk) {
       if (now < bot.sunkUntil) return;
       const pos = this.pickSpawnPoint(); // back in a fresh spot, empty-handed
-      Object.assign(bot, { x: pos.x, y: pos.y, sunk: false, fish: 0, health: hullMaxHealth(bot.hullLevel), target: null, wander: null });
+      Object.assign(bot, { x: pos.x, y: pos.y, sunk: false, target: null, wander: null });
+      this.resetBotLoadout(bot); // back like a new player: no fish, no upgrades
       Object.assign(bot.hook, { state: 'idle', x: pos.x, y: pos.y });
       return;
     }
-    const range = HOOK_RANGE;
+    const range = bot.range;
+    this.botShop(bot);
 
     // Decide what to do, a couple of times a second.
     if (now >= bot.nextThinkAt) {
@@ -2101,7 +2114,7 @@ class MainScene extends Phaser.Scene {
     const h = bot.hook;
     if (h.state === 'idle') { h.x = bot.x; h.y = bot.y; return; }
     const tx = h.state === 'out' ? h.tx : bot.x, ty = h.state === 'out' ? h.ty : bot.y;
-    const d = Math.hypot(tx - h.x, ty - h.y), step = HOOK_SPEED * dt;
+    const d = Math.hypot(tx - h.x, ty - h.y), step = bot.hookSpeed * dt;
     if (d > step) { h.x += (tx - h.x) / d * step; h.y += (ty - h.y) / d * step; return; }
     h.x = tx; h.y = ty;
     if (h.state === 'returning') {
@@ -2127,9 +2140,78 @@ class MainScene extends Phaser.Scene {
     }
   }
 
+  // A fresh bot (or a respawned one): no fish, no upgrades bought yet,
+  // except a random starting hull (0..BOT_MAX_HULL) for variety, priced
+  // as if already bought.
+  resetBotLoadout(bot) {
+    const hull = Phaser.Math.Between(0, BOT_MAX_HULL);
+    bot.fish = 0;
+    bot.levels = { speed: 0, range: 0, hookSpeed: 0, hull };
+    bot.costs = {
+      speed: UPGRADE_SPEED_COST, range: UPGRADE_RANGE_COST, hookSpeed: UPGRADE_HOOK_SPEED_COST,
+      hull: UPGRADE_HULL_COST + hull * UPGRADE_COST_INCREASE
+    };
+    bot.saveFor = null;
+    this.applyBotStats(bot);
+    bot.health = hullMaxHealth(bot.hullLevel);
+  }
+
+  // Same formulas as the player's upgrades (see createUpgradeButtons()).
+  applyBotStats(bot) {
+    bot.hullLevel = bot.levels.hull;
+    bot.speed = (BOAT_SPEED + bot.levels.speed * UPGRADE_SPEED_INCREMENT) * hullSpeedFactor(bot.hullLevel) * BOT_SPEED_FACTOR;
+    bot.range = HOOK_RANGE + bot.levels.range * UPGRADE_RANGE_INCREMENT;
+    bot.hookSpeed = HOOK_SPEED + bot.levels.hookSpeed * UPGRADE_HOOK_SPEED_INCREMENT;
+  }
+
+  // Spends fish like a player would: repair when hurt, otherwise save for
+  // one upgrade (picked by personality weights among those not maxed),
+  // buy it once affordable, then pick the next.
+  botShop(bot) {
+    if (this.time.now < (bot.nextShopAt || 0)) return;
+    const maxHealth = hullMaxHealth(bot.hullLevel);
+    if (bot.health < maxHealth * BOT_REPAIR_BELOW && bot.fish >= UPGRADE_REPAIR_COST) {
+      bot.fish -= UPGRADE_REPAIR_COST;
+      bot.health = maxHealth;
+      bot.nextShopAt = this.time.now + BOT_SHOP_INTERVAL_MS;
+      this.showBotUpgradePopup(bot, 'repair');
+      return;
+    }
+    const caps = { speed: UPGRADE_SPEED_MAX_PURCHASES, range: UPGRADE_RANGE_MAX_PURCHASES, hookSpeed: UPGRADE_HOOK_SPEED_MAX_PURCHASES, hull: UPGRADE_HULL_MAX_PURCHASES };
+    if (!bot.saveFor || bot.levels[bot.saveFor] >= caps[bot.saveFor]) {
+      const weights = BOT_PERSONALITIES[bot.personality];
+      const options = Object.keys(caps).filter((k) => bot.levels[k] < caps[k]);
+      if (options.length === 0) { bot.saveFor = null; return; }
+      const total = options.reduce((sum, k) => sum + weights[k], 0);
+      let roll = Math.random() * total;
+      bot.saveFor = options.find((k) => (roll -= weights[k]) < 0) || options[options.length - 1];
+    }
+    const k = bot.saveFor;
+    if (bot.fish < bot.costs[k]) return;
+    bot.fish -= bot.costs[k];
+    bot.costs[k] += UPGRADE_COST_INCREASE;
+    const ratio = bot.health / maxHealth; // a hull upgrade keeps the health ratio, like the player's
+    bot.levels[k]++;
+    this.applyBotStats(bot);
+    if (k === 'hull') bot.health = ratio * hullMaxHealth(bot.hullLevel);
+    bot.saveFor = null;
+    bot.nextShopAt = this.time.now + BOT_SHOP_INTERVAL_MS;
+    this.showBotUpgradePopup(bot, k);
+  }
+
+  // "Hull ↑" (or "Repair") floating up from a bot, so players can see it shop.
+  showBotUpgradePopup(bot, kind) {
+    // Starts above the bot's name label (which sits REMOTE_LABEL_OFFSET_Y * hull scale up).
+    const text = this.add.text(bot.x, bot.y - (REMOTE_LABEL_OFFSET_Y + 16) * hullScale(bot.hullLevel), BOT_UPGRADE_LABELS[kind] + (kind === 'repair' ? '' : ' \u2191'), {
+      fontFamily: 'sans-serif', fontSize: '13px', fontStyle: 'bold', color: BOT_LABEL_COLOR, stroke: '#000000', strokeThickness: 3
+    }).setOrigin(0.5).setDepth(DEPTH_BOAT + 1);
+    this.uiCamera.ignore(text);
+    this.tweens.add({ targets: text, y: text.y - 26, alpha: 0, duration: 1100, ease: 'Sine.easeOut', onComplete: () => text.destroy() });
+  }
+
   botCast(bot, x, y, kind, fishId) {
     const d = Math.hypot(x - bot.x, y - bot.y);
-    const k = d > HOOK_RANGE ? HOOK_RANGE / d : 1;
+    const k = d > bot.range ? bot.range / d : 1;
     Object.assign(bot.hook, { state: 'out', x: bot.x, y: bot.y, tx: bot.x + (x - bot.x) * k, ty: bot.y + (y - bot.y) * k, kind, fishId });
   }
 
