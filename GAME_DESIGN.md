@@ -562,6 +562,26 @@ the boat contained.
   Backend below): only signed-in players can read or write, and each
   player can only change their own boat.
 
+## Bots
+- So the lake never feels empty, computer-controlled boats fill it up to
+  6 boats in total (you + real players + bots). When a real player
+  joins, a bot leaves; when they go, it comes back.
+- Bots exist only in your own game: they aren't in the shared database,
+  so each player has their own crew and other players never see yours.
+  Their names (fishing puns like "Salty Sam", "Bobber Bob") are shown in
+  light blue, on their boats and on the leaderboard.
+- Each bot gets a random boat (hull level 0-3: rowboat or skiff, with the
+  matching gear) and fishes like a player: sails to a nearby fish,
+  steering around rock clusters and staying out of the rock gardens,
+  casts, and sometimes misses (70% catch chance, a 2.5-5s pause between
+  casts — roughly a human's pace). A fish a bot catches disappears only
+  in your game and swims back after 30 seconds; the shared fish pool is
+  never touched.
+- About half the bots are aggressive: every 8-14 seconds, if you're in
+  range, they hook you like a real player would (10 damage, steal up to
+  2 fish). You can hook any bot back to steal its fish; enough hits sink
+  it, and it returns 5 seconds later somewhere else, empty-handed.
+
 ## Battling
 - Hooking another player's boat (instead of a fish) deals 10% damage
   and steals up to 2 of their caught fish — piracy, not fishing.

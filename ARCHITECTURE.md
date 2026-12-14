@@ -360,6 +360,30 @@ the sprite toward those targets every frame instead:
 - `refreshHookButtonIcon()` (from `applyHullSize()` and touch-control
   setup) keeps the phone hook button's icon on the current gear.
 
+## Bots (local only)
+- A bot is an entry in `this.remoteBoats` with `isBot: true` and a `bot`
+  state object. `updateBots()` (every frame, before
+  `updateRemoteBoatVisuals()`) runs `updateBot()` and feeds the result
+  through `updateRemoteBoat(id, botData(bot))`, the same path a Firebase
+  `child_changed` takes, so rendering, gear/lines, the minimap, the
+  leaderboard, auto-aim and our hook's hit check all treat bots like
+  players with no extra code. `removeRemoteBoat()` removes them too.
+- Nothing about bots is written to Firebase. `hitOpponent()` handles a
+  bot locally (steal its fish, damage it, `sinkBot()`), and a bot hooking
+  us goes through `takeHookHit()`, shared with `handleIncomingHit()`.
+  A bot's catch hides the fish locally (`fishState = 'botTaken'`) for
+  `BOT_CATCH_HIDE_MS`; hidden fish still count toward this client's
+  `FISH_MAX` check, so bots never cause extra fish to be pushed to the
+  shared pool.
+- `updateBotCount()` (every `BOT_COUNT_CHECK_MS`) keeps us + real
+  players + bots at `BOT_LOBBY_TARGET`.
+- Movement: no physics. `botBlocked()` rejects points near a rock,
+  inside a rock garden's area, or near the shore; steering probes 45px
+  ahead along the wanted heading and tries a fan of angle offsets.
+  Targets are chosen every `BOT_THINK_MS`; casting is rate-limited by
+  `BOT_CAST_COOLDOWN_*` and `BOT_CATCH_CHANCE` (without them, bots caught
+  ~1.3 fish/sec each in the first test).
+
 ## Shore and water
 - Water is one `TileSprite` over the whole world (`waterTileTexture`,
   256x256). The shore ring is four rotated `TileSprite` strips of

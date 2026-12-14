@@ -1433,6 +1433,30 @@
       database path + rules, and a decision on what counts, e.g. best
       single-game fish).
 
+## Done (v61)
+- [x] Bots (requested: "the lobby is always empty"). Local-only
+      computer boats fill the lake to 6 boats and make room for real
+      players. Random names (light blue), random hull 0-3 with matching
+      gear; they fish (with cast cooldowns and misses), steer around
+      rocks, avoid gardens; half are aggressive and hook the player;
+      the player can hook them back and sink them (respawn after 5s).
+      Their catches only hide fish locally for 30s. See ARCHITECTURE.md
+      "Bots (local only)".
+- [x] Verified in game: 5 bots spawned with 0 real players online; first
+      run showed bots far too fast (~1.3 fish/sec each, 52 fish hidden at
+      once), fixed with a 2.5-5s cast cooldown and 70% catch chance ->
+      4-11 fish worth per bot in 30s, 22 hidden; in 30s no bot entered a
+      garden or left the water; a bot forced through a rock cluster
+      steered around it (closest 24px to a rock edge) and reached the far
+      side; an aggressive bot hooked the parked player 3 times in 32s (30
+      damage); one hit stole 2 fish from a bot; a level-3 bot sank after
+      18 hits and respawned 5s later at full health; adding a fake real
+      player dropped bots 5 -> 4 and removing it restored 5; a clean run
+      had no console warnings or errors.
+- [ ] Possible follow-ups: bots that buy upgrades as they collect fish;
+      a difficulty setting; shared bots that every player sees (would
+      need a host client and database/rules changes).
+
 ## Next up (pick based on what you want most)
 - [ ] Real-phone check specifically for this session's world/camera/
       minimap change: touch controls still feel right now that the
